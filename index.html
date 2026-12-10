@@ -103,7 +103,7 @@ details.card>summary+*{margin-top:14px}
 .caps .you{color:var(--mu);font-size:14px}
 .caps .vx{margin-top:6px;font-size:16px;color:#e8f1ff;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .cmsg{color:var(--am);font-size:13px;text-align:center;max-width:420px}.cmsg:empty{display:none}
-.ctype{display:none;width:100%;max-width:440px;gap:6px;margin-top:10px}.ctype.show{display:flex}.ctype input{flex:1}
+.ctype{display:flex;width:100%;max-width:440px;gap:6px;margin-top:10px}.ctype.show{display:flex}.ctype input{flex:1}
 .cbtns{display:flex;gap:30px;align-items:center;margin-top:auto;padding-top:14px}
 .cb{width:56px;height:56px}.cb.hang{width:70px;height:70px;background:var(--rd);border-color:transparent;color:#fff;box-shadow:0 8px 30px rgba(255,77,94,.45)}
 .cb.hang svg{fill:currentColor;stroke:none;width:28px;height:28px}
@@ -277,7 +277,7 @@ const call={on:false,shown:false,state:'idle',rec:null,timer:null,interim:'',blo
 let AC=null,AN=null,FD=null;
 function unlock(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();AN=AC.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.75;AN.connect(AC.destination);FD=new Uint8Array(AN.frequencyBinCount)}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}}
 function setCap(t){const o=$('#out');if(o)o.textContent=t||''}
-function say(txt){setCap(txt);if(call.on)return;if(cfg.vo)speak(txt)}
+function say(txt){if(call.on)return;if(cfg.vo)speak(txt)}
 const clean=t=>String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~•]/g,'').replace(/\s+/g,' ').trim();
 function clip(t){if(t.length<=600)return t;const s=t.slice(0,600),i=Math.max(s.lastIndexOf('. '),s.lastIndexOf('? '),s.lastIndexOf('! '));return i>150?s.slice(0,i+1):s}
 function stopSpeak(){spkId++;try{ttsCtl&&ttsCtl.abort()}catch(e){}ttsCtl=null;const c=cur;cur=null;try{c&&c.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;tgt=0}
@@ -303,7 +303,7 @@ try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.ad
 
 // ---- Call mode ----
 const ST_TXT={listening:'Listening…',thinking:'Thinking…',speaking:'Speaking…',idle:'Tap the orb to talk',typing:'Type to VEX'};
-function cset(st,msg){call.state=st;const el=$('#cstate');if(el)el.textContent=ST_TXT[st]||st;const c=$('#call');if(c)c.dataset.s=st;if(msg!==undefined){const m=$('#cmsg');if(m)m.textContent=msg}}
+function cset(st,msg){call.state=st;const el=$('#cstate');if(el)el.textContent=ST_TXT[st]||st;const c=$('#call');if(c)c.dataset.s=st;const ty=$('#ctype');if(ty)ty.classList.toggle('show',st==='typing'||!!call.blocked||!SRc);if(msg!==undefined){const m=$('#cmsg');if(m)m.textContent=msg}}
 function callShow(v){call.shown=!!v;const c=$('#call');if(c){c.classList.toggle('open',call.shown);c.setAttribute('aria-hidden',String(!call.shown))}render()}
 function stopRec(){const r=call.rec;call.rec=null;clearTimeout(call.timer);if(r){try{r.abort()}catch(e){}}}
 function startCall(){unlock();if(call.on)return callShow(true);call.on=true;call.blocked=0;['#cyou','#cvex','#cmsg'].forEach(s=>{const e=$(s);if(e)e.textContent=''});callShow(true);
@@ -410,7 +410,7 @@ async function chat(text,o){o=o||{};if(!text||busy)return '';draft='';S.chat.pus
   const rep=String(r.reply||'Done.');S.chat.push({r:'vex',t:rep});
   const L=(r.learn||[]).map(String).filter(x=>x&&!S.mem.some(m=>m.text===x)).slice(0,4);L.forEach(x=>S.mem.unshift({id:uid_(),kind:'learned',text:x,t:Date.now()}));S.mem=S.mem.slice(0,250);if(L.length)log('Learned '+L.length+': '+L.join(' | '));
   (r.tasks||[]).slice(0,5).forEach(s=>{const t={id:uid_(),title:String(s.title),pid:'p0',agent:AG[s.agent]?s.agent:'core',pri:'med',status:'proposed'};S.tasks.push(t);if(s.needsApproval)S.appr.unshift({id:uid_(),tid:t.id,what:t.title,why:String(s.reason||''),status:'pending'});log('Task proposed: '+t.title)});
-  busy=false;save();if(!o.voice)say(rep);return rep}
+  busy=false;setCap('');save();if(!o.voice)say(rep);return rep}
  catch(e){busy=false;log('VEX Core error: '+(e.code||e.message),1);const m=e.code===429?'I’ve hit the free usage limit for now. Try again shortly, or add a backup in More → Model.':e.code===401||e.code==='no_key'?'My API key isn’t working. Check it in More → Model.':'Something went wrong reaching my core. Try again in a moment.';S.chat.push({r:'vex',t:m});save();if(!o.voice)say(m);return m}}
 init();
 </script></body></html>
