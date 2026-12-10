@@ -96,7 +96,7 @@ details.card>summary+*{margin-top:14px}
 .call{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;padding:calc(14px + var(--sat)) 20px calc(22px + var(--sab));background:radial-gradient(70% 45% at 50% 38%,rgba(91,75,255,.2),transparent 70%),#04060a;opacity:0;visibility:hidden;transform:scale(1.02);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s .3s;overflow-y:auto}
 .call.open{opacity:1;visibility:visible;transform:none;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .cst{font-size:12px;color:var(--mu);letter-spacing:.06em;min-height:18px;text-align:center}
-#corb{display:block;width:min(92vw,460px,48vh);aspect-ratio:1/1;height:auto;margin-top:auto;cursor:pointer;touch-action:manipulation}
+#corb{display:block;width:min(92vw,460px,42vh);aspect-ratio:1/1;height:auto;margin-top:auto;cursor:pointer;touch-action:manipulation}
 #wave{display:block;width:190px;height:40px;margin-top:2px}
 .cstate{font:400 28px/1.2 'Instrument Serif',Georgia,serif;margin-top:6px;color:#d4ecff}
 .caps{width:100%;max-width:520px;text-align:center;min-height:84px;margin-top:8px}
@@ -109,6 +109,18 @@ details.card>summary+*{margin-top:14px}
 .cb.hang svg{fill:currentColor;stroke:none;width:28px;height:28px}
 .callbar{position:fixed;z-index:40;right:14px;top:calc(8px + var(--sat));display:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(127,214,255,.4);background:rgba(10,14,22,.85);color:var(--tx);font:500 13px Inter,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .callbar.show{display:inline-flex}.callbar .sd{background:var(--c1);box-shadow:0 0 8px var(--c1)}
+[hidden]{display:none!important}
+.hx{width:100%;margin-top:16px;text-align:left}.hx .card{margin-bottom:10px}.brief{border-color:rgba(127,214,255,.28);background:linear-gradient(135deg,rgba(63,184,255,.08),rgba(91,75,255,.1))}
+.ctools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.camv{width:128px;height:96px;object-fit:cover;border-radius:14px;border:1px solid rgba(127,214,255,.4);margin-top:8px;background:#000}
+.ctap{position:absolute;inset:0;z-index:3;width:100%;display:grid;place-items:center;border:0;background:rgba(4,6,10,.84);color:#fff;cursor:pointer;font:400 34px/1.2 'Instrument Serif',Georgia,serif}
+.ctap span{padding:30px 40px;border-radius:999px;background:linear-gradient(135deg,rgba(127,214,255,.25),rgba(91,75,255,.38));border:1px solid rgba(127,214,255,.55);box-shadow:0 0 50px rgba(63,184,255,.45)}
+.toast{position:fixed;z-index:90;left:50%;top:calc(10px + var(--sat));transform:translate(-50%,-160%);width:max-content;max-width:min(92vw,440px);min-height:44px;padding:12px 18px;border-radius:18px;background:rgba(12,16,26,.96);border:1px solid rgba(127,214,255,.45);box-shadow:0 10px 40px rgba(0,0,0,.55);color:var(--tx);font:500 14px/1.4 Inter,sans-serif;cursor:pointer;transition:transform .3s var(--ease)}.toast.show{transform:translate(-50%,0)}
+.pimg{display:flex;align-items:center;gap:10px;padding:6px 8px 0}.pimg img{width:56px;height:56px;object-fit:cover;border-radius:12px}
+.msg img.th{display:block;max-width:180px;max-height:180px;border-radius:12px;margin-bottom:6px}
+.cbtns{position:relative;z-index:4}
+.src{margin-top:8px;font-size:12px;color:var(--mu)}.src a{color:var(--c1)}
+ol.steps{margin:8px 0 0;padding-left:22px}ol.steps li{margin:4px 0}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
 </style></head><body>
 <header class="top"><div class="wm">VEX</div><div class="st" id="st" aria-live="polite"></div></header>
@@ -120,9 +132,10 @@ details.card>summary+*{margin-top:14px}
 <button class="pill" id="pill" type="button"><i class="sd on"></i>All clear</button>
 <form class="ask" id="askf"><input id="ask" placeholder="Ask VEX…" autocomplete="off" enterkeyhint="send" aria-label="Ask VEX"><button class="ib pri" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="ib" type="button" data-a="call" aria-label="Start a voice call"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button></form>
 <div class="nokey" id="nokey" hidden>Add your Gemini key in More → Model. <button class="lk" type="button" data-t="More">Open settings</button></div>
+<div class="hx" id="hx"></div>
 </div></section>
 <section class="view" id="v-Command" aria-label="Command"><h1 class="t">Command</h1><p class="sub">Talk, brainstorm, or turn an objective into a plan.</p><div class="thread" id="chat" aria-live="polite"></div>
-<div class="composer"><textarea id="cmd" rows="2" placeholder="Message VEX" aria-label="Message VEX"></textarea><div class="row"><div class="row"><button class="ib" data-a="mic" id="micb" aria-pressed="false" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="btn sm" data-a="run" id="runb">Plan as project</button></div><div class="row"><button class="ib" data-a="call" aria-label="Start a voice call"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><button class="ib pri" data-a="send" id="sendb" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><div class="m" id="out"></div></div></section>
+<div class="composer"><div class="pimg" id="pimgv" hidden><img alt="Attached image"><span class="m">Image attached</span><button class="lk" type="button" data-a="pimgx">Remove</button></div><textarea id="cmd" rows="2" placeholder="Message VEX" aria-label="Message VEX"></textarea><div class="row"><div class="row"><button class="ib" data-a="mic" id="micb" aria-pressed="false" aria-label="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><button class="ib" type="button" data-a="attach" aria-label="Attach an image"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg></button><button class="btn sm" data-a="run" id="runb" aria-label="Plan as project">Plan project</button></div><div class="row"><button class="ib" data-a="call" aria-label="Start a voice call"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button><button class="ib pri" data-a="send" id="sendb" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div><div class="m" id="out"></div></div></section>
 <section class="view" id="v-Dashboard" aria-label="Dashboard"></section>
 <section class="view" id="v-Crew" aria-label="Crew"></section>
 <section class="view" id="v-More" aria-label="More"></section>
@@ -130,15 +143,20 @@ details.card>summary+*{margin-top:14px}
 <nav class="tabs" id="nav" aria-label="Sections"></nav>
 <button class="callbar" id="callbar" type="button" data-a="callopen"><i class="sd"></i>On call · return</button>
 <div class="call" id="call" role="dialog" aria-modal="true" aria-label="Voice call with VEX" aria-hidden="true">
+<button class="ctap" id="ctap" type="button" data-a="ctap" hidden><span>Tap to start</span></button>
 <div class="cst" id="cst">VEX · voice</div>
 <canvas id="corb" role="button" tabindex="0" aria-label="VEX core. Tap to interrupt and talk."></canvas>
 <canvas id="wave" aria-hidden="true"></canvas>
 <div class="cstate" id="cstate" aria-live="polite">Connecting…</div>
 <div class="caps"><div class="you" id="cyou"></div><div class="vx" id="cvex"></div></div>
 <div class="cmsg" id="cmsg" role="status"></div>
+<video class="camv" id="camv" playsinline muted autoplay hidden aria-label="Camera preview"></video>
+<div class="ctools"><button class="btn sm" type="button" data-a="shot" aria-label="Send a screenshot for step-by-step help"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Screenshot</button><button class="btn sm" type="button" data-a="cam" id="camb" aria-pressed="false" aria-label="Show VEX your camera"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.3"/></svg>Camera</button></div>
 <form class="ctype" id="ctype"><input id="cti" placeholder="Type to VEX…" autocomplete="off" aria-label="Type to VEX"><button class="ib pri" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>
 <div class="cbtns"><button class="ib cb" type="button" data-a="callmin" aria-label="Minimize call"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><button class="ib cb hang" type="button" data-a="hang" aria-label="Hang up"><svg viewBox="0 0 24 24"><path d="M2.5 13.5c5.2-4.6 13.8-4.6 19 0 .6.5.6 1.4.1 2l-1.6 1.8c-.5.5-1.3.6-1.8.2l-2.2-1.6c-.4-.3-.6-.7-.6-1.2v-1.5c-2.8-1-5.9-1-8.8 0v1.5c0 .5-.2.9-.6 1.2l-2.2 1.6c-.5.4-1.3.3-1.8-.2l-1.6-1.8c-.5-.6-.5-1.5.1-2z"/></svg></button><button class="ib cb" type="button" data-a="callchat" aria-label="Open chat"><svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button></div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="assertive" hidden></div>
+<input type="file" id="cimgf" accept="image/*" hidden><input type="file" id="shotf" accept="image/*" hidden><input type="file" id="impf" accept="application/json,.json" hidden>
 <script>
 const LS=(()=>{try{const k='__t';localStorage.setItem(k,1);localStorage.removeItem(k);return localStorage}catch(e){const m={};return{getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
 const $=s=>document.querySelector(s),uid_=()=>Math.random().toString(36).slice(2,9);
@@ -146,7 +164,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const AG={core:['VEX Core','Plans objectives and routes steps'],dev:['Developer','Code and software'],res:['Researcher','Research and analysis'],str:['Strategist','Planning and decisions'],biz:['Business Operator','Business development and operations'],aud:['Auditor','Verification and quality control']};
 const ST=['proposed','approved','active','done'],TABS=['Home','Command','Dashboard','Crew','More'],OLDT={Agents:'Crew',Projects:'Dashboard',Business:'Dashboard',Memory:'More',Tools:'More',Security:'More'};
 const GATED=['Spending money','Subscriptions','Credentials','Deploying software','External messages','Sharing private info','Deleting data','Changing permissions','Other consequential actions'];
-let S={projects:[{id:'p0',name:'Inbox',status:'active'}],tasks:[],mem:[],appr:[],log:[],biz:[]};
+let S={projects:[{id:'p0',name:'Inbox',status:'active'}],tasks:[],mem:[],appr:[],log:[],biz:[],rem:[]};
 let tab=(h=>TABS.includes(h)?h:OLDT[h]||'Home')(location.hash.slice(1)),db=null,dref=null,sample=null,store='this device',saveT,busy=0,planning=false,arm=null,q='';
 function log(m,err){S.log.unshift({t:Date.now(),m,err:!!err});S.log=S.log.slice(0,120)}
 function save(){render();clearTimeout(saveT);saveT=setTimeout(async()=>{try{const j=JSON.stringify(S);if(dref)await dref.set({s:j});LS.setItem('vex',j)}catch(e){log('Save failed: '+e.message,1);render()}},500)}
@@ -154,7 +172,7 @@ window.onerror=m=>{log('Error: '+m,1);render()};
 const tm=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const pend=()=>S.appr.filter(a=>a.status==='pending');
 const IC={Home:'<svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>',Command:'<svg viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',Dashboard:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',Crew:'<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.4"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15.5 14.7c2.4-.3 4.2 1 5 3.8"/></svg>',More:'<svg viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></svg>'};
-const VOICES=['Charon','Orus','Fenrir','Puck','Kore','Aoede','Zephyr','Leda'],openP=new Set();
+const VOICES=['Charon','Orus','Fenrir','Puck','Kore','Aoede','Zephyr','Leda','Iapetus','Algenib','Rasalgethi','Sadaltager','Alnilam','Enceladus','Schedar','Umbriel','Achird','Gacrux'],openP=new Set();
 const nm=()=>String(cfg.n||'').trim()||'Julian',md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 function taskRow(t){const p=S.appr.find(a=>a.tid===t.id&&a.status==='pending');return `<div class="it"><div>${esc(t.title)}</div><div class="row" style="margin-top:8px"><span class="tag">${esc(AG[t.agent]?.[0]||t.agent)}</span><span class="tag">${esc(t.pri)}</span>${p?'<span class="tag w"><i class="sd am"></i>Waiting for approval</span>':''}</div>
 <div class="row" style="margin-top:8px"><select data-a="st" data-id="${t.id}" aria-label="Status">${ST.map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}</select>${['approved','active'].includes(t.status)&&!p?`<button class="btn sm pri" data-a="work" data-id="${t.id}"${t.w?' disabled':''}>${t.w?'Working…':t.out?'Run again':'Run'}</button>`:''}<button class="btn sm" data-a="del" data-id="${t.id}">${arm===t.id?'Tap again to delete':'Delete'}</button></div>${t.out?`<details><summary class="m" style="display:flex;align-items:center">Result${t.audit?(/PASS/.test(t.audit)?' · verified':' · needs revision'):''}</summary><div class="out">${esc(t.out)}</div>${t.audit?`<div class="m" style="margin-top:8px">Auditor: ${esc(t.audit)}</div>`:''}</details>`:''}</div>`}
@@ -183,7 +201,7 @@ ${S.projects.map(p=>{const ts=S.tasks.filter(t=>t.pid===p.id),d=ts.filter(t=>t.s
 Crew:()=>`<h1 class="t">Crew</h1><p class="sub">Agents do real thinking work on approved tasks: research, writing, code drafts and strategy. The Auditor checks every result. They work from their own knowledge and can’t reach the internet or take outside actions.</p><div class="crew">`+Object.entries(AG).map(([k,[n,d]])=>{const ts=S.tasks.filter(t=>t.agent===k&&t.status!=='done'),on=!!sample;return `<div class="card"><div class="ag"><div class="av">${n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b style="font-weight:600">${n}</b><span class="tag"><i class="sd${on?' on':''}"></i>${k==='core'?(on?'Online':'Offline'):(on?'Ready':'Offline')}</span></div><div class="m">${d} · ${ts.length} open</div>${ts.slice(0,3).map(t=>`<div class="it m">${esc(t.title)}</div>`).join('')}</div></div></div>`}).join('')+'</div>',
 More:()=>{const c=cfg,po=v=>Object.entries(PROV).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${x.name}</option>`).join('');
 return `<h1 class="t">More</h1><p class="sub">Memory, model, voice and security.</p>
-<div class="jump">${[['s-use','Usage'],['s-mem','Memory'],['s-model','Model & keys'],['s-voice','Voice'],['s-sec','Security'],['s-name','Your name']].map(([i,l])=>`<button class="btn sm" data-j="${i}">${l}</button>`).join('')}</div>
+<div class="jump">${[['s-use','Usage'],['s-mem','Memory'],['s-model','Model & keys'],['s-voice','Voice'],['s-siri','Hey Siri'],['s-bak','Backup'],['s-sec','Security'],['s-name','Your name']].map(([i,l])=>`<button class="btn sm" data-j="${i}">${l}</button>`).join('')}</div>
 <h2 id="s-use">Usage</h2><div class="card">${usageCard()}</div><h2 id="s-mem">Memory</h2><div class="card"><div class="row"><select id="mk" aria-label="Kind"><option value="record">Record (kept)</option><option value="decision">Decision (kept)</option><option value="context">Context (temporary)</option></select><input class="g" id="mt" placeholder="What should VEX know?" aria-label="Memory text"><button class="btn sm pri" data-a="addm">Save</button></div>
 <div class="row" style="margin-top:8px"><input class="g" id="q" type="search" placeholder="Search memory" value="${esc(q)}" aria-label="Search memory"><button class="btn sm" data-a="clrm">Clear temporary context</button></div></div>
 <div class="card" id="mlist">${memList()}</div>
@@ -194,31 +212,35 @@ return `<h1 class="t">More</h1><p class="sub">Memory, model, voice and security.
 <div class="row" style="margin-top:6px"><select id="fp" aria-label="Backup provider"><option value="">None</option>${po(c.fp)}</select><input class="g" id="fm" placeholder="Backup model" value="${esc(c.fm)}" aria-label="Backup model"></div>
 <div class="row" style="margin-top:8px"><input class="g" id="fk" type="password" autocomplete="off" placeholder="${c.fk?'Backup key saved':'Backup API key'}" aria-label="Backup API key"></div>
 <div class="row" style="margin-top:12px"><button class="btn sm pri" data-a="cfgsave">Save</button><button class="btn sm" data-a="cfgtest">Test connection</button><button class="btn sm" data-a="cfgclr">Remove keys</button><span class="m" id="cfgout"></span></div></div>
-<div class="card">${[['Model',sample?PROV[c.p].name+' · '+(c.m||PROV[c.p].model):'Not set up'],['Storage',store],['Usage today',useNow().n+' replies · '+(use.v||0)+' voice clips'],['Web search','Not connected'],['Email and messaging','Not connected'],['Code hosting and deploy','Not connected'],['Payments and banking','Not connected'],['Calendar','Not connected']].map(([n,s])=>`<div class="it row" style="justify-content:space-between"><span>${n}</span><span class="m">${esc(s)}</span></div>`).join('')}</div>
+<div class="card">${[['Model',sample?PROV[c.p].name+' · '+(c.m||PROV[c.p].model):'Not set up'],['Storage',store],['Usage today',useNow().n+' replies · '+(use.v||0)+' voice clips'],['Web search',c.p==='gemini'?'Google Search (Gemini)':'Not connected'],['Email and messaging','Not connected'],['Code hosting and deploy','Not connected'],['Payments and banking','Not connected'],['Calendar','Not connected']].map(([n,s])=>`<div class="it row" style="justify-content:space-between"><span>${n}</span><span class="m">${esc(s)}</span></div>`).join('')}</div>
 <h2 id="s-voice">Voice</h2><div class="card"><div class="row" style="justify-content:space-between"><span>Voice replies</span><button class="btn sm" data-a="vo" aria-pressed="${!!c.vo}">${c.vo?'On':'Off'}</button></div>
+<div class="row" style="justify-content:space-between;margin-top:10px;flex-wrap:nowrap"><span style="min-width:0">Live calls<span class="m" style="display:block">Real-time Gemini Live voice you can interrupt</span></span><button class="btn sm" data-a="lv" aria-pressed="${c.lv!==false}">${c.lv!==false?'On':'Off'}</button></div>
+<div class="row" style="margin-top:8px"><input class="g" id="lm" value="${esc(c.lm||'')}" placeholder="gemini-4-live" aria-label="Live model"></div>
 <div class="row" style="margin-top:10px"><select class="g" id="vm" aria-label="Voice engine"><option value="natural"${c.vm!=='device'?' selected':''}>Natural voice (Gemini)</option><option value="device"${c.vm==='device'?' selected':''}>On-device voice</option></select><select id="vn" aria-label="Natural voice">${VOICES.map(v=>`<option${v===(c.vn||'Charon')?' selected':''}>${v}</option>`).join('')}</select></div>
 <div class="row" style="margin-top:8px"><input class="g" id="tm" value="${esc(c.tm||'')}" placeholder="gemini-3.8-flash-lite-tts" aria-label="Text-to-speech model"></div><div class="m" style="margin-top:10px">Call brain (fast model used during voice calls)</div><div class="row" style="margin-top:6px"><input class="g" id="cmod" value="${esc(c.cm||'')}" placeholder="gemini-3.5-flash-lite" aria-label="Call model"></div>
 <div class="row" style="margin-top:8px"><input class="g" id="vk" type="password" autocomplete="off" placeholder="${c.vk?'Voice key saved (enter a new one to replace)':c.p==='gemini'&&c.k?'Uses your Gemini key (optional separate key)':'Gemini key for voice (optional)'}" aria-label="Voice API key"></div>
 <div class="m" style="margin-top:8px">Natural voice uses Gemini text-to-speech. If it fails, VEX switches to the best voice on this device.</div>
 <div class="row" style="margin-top:12px"><button class="btn sm pri" data-a="vsave">Save</button><button class="btn sm" data-a="vtest">Test voice</button>${c.vk?'<button class="btn sm" data-a="vclr">Remove voice key</button>':''}<span class="m" id="vout"></span></div></div>
+<h2 id="s-siri">Hey Siri, VEX</h2><div class="card"><div class="m">Start a call hands-free: Shortcuts app → + → Add Action → Open URLs → https://vex-julian06.github.io/vex/?call=1 → name it “VEX” → say “Hey Siri, VEX”.</div><ol class="steps"><li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li><li>Tap <b>Add Action</b> and choose <b>Open URLs</b>.</li><li>Set the URL to <b>https://vex-julian06.github.io/vex/?call=1</b></li><li>Name the shortcut <b>VEX</b>.</li><li>Say <b>“Hey Siri, VEX”</b>. VEX opens on the call screen; tap <b>Tap to start</b> once (iPhone needs one tap before a page can use the mic and speaker).</li></ol><div class="m" style="margin-top:10px">One press instead: Settings → Action Button → Shortcut → VEX, or Settings → Accessibility → Touch → Back Tap → Double Tap → VEX.</div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="copyurl">Copy link</button><span class="m" id="siriout"></span></div></div>
+<h2 id="s-bak">Backup</h2><div class="card"><div class="m">Download everything VEX knows (memory, tasks, projects, approvals, reminders, chat). Your API keys are never included.</div><div class="row" style="margin-top:10px"><button class="btn sm pri" data-a="exp">Export backup</button><button class="btn sm" data-a="imp">Import backup</button></div>${imp?`<div class="it" style="margin-top:10px">${imp.err?`<div class="w">${esc(imp.err)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="impx">OK</button></div>`:`<div>Backup${imp.at?' from '+esc(tm(imp.at)):''}: ${imp.S.tasks.length} tasks, ${imp.S.mem.length} memories, ${imp.S.projects.length} projects.</div><div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="impm">Merge</button><button class="btn sm" data-a="impr">Replace all</button><button class="btn sm" data-a="impx">Cancel</button></div>`}</div>`:''}<div class="m" id="bakout" style="margin-top:8px"></div></div>
 <h2 id="s-sec">Security</h2><div class="card"><div style="font-weight:500">Always requires your approval</div><div class="m" style="margin-top:6px">${GATED.join(', ')}. VEX can’t perform any of these itself; it can only plan them.</div></div>
 <div class="card"><div style="font-weight:500;margin-bottom:8px">Approval requests</div>${S.appr.map(apRow).join('')||'<div class="m">None.</div>'}</div>
 <div class="card"><div style="font-weight:500;margin-bottom:8px">Activity and errors</div>${S.log.map(l=>`<div class="it m${l.err?' w':''}">${tm(l.t)} · ${esc(l.m)}</div>`).join('')||'<div class="m">Empty.</div>'}</div>
 <h2 id="s-name">Your name</h2><div class="card row"><input class="g" id="un" value="${esc(c.n||'')}" placeholder="Julian" autocomplete="given-name" aria-label="Your name"><button class="btn sm pri" data-a="name">Save</button></div>`}};
 function apRow(a){return `<div class="it"><div>${esc(a.what)}</div>${a.why?`<div class="m">${esc(a.why)}</div>`:''}<div class="row" style="margin-top:8px">${a.status==='pending'?`<button class="btn sm pri" data-a="ok" data-id="${a.id}">Approve</button><button class="btn sm" data-a="no" data-id="${a.id}">Deny</button>`:`<span class="tag">${esc(a.status)}</span>`}</div></div>`}
 let shown=null;
-function fix(){['projects','tasks','mem','appr','log','biz','chat'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='projects'?[{id:'p0',name:'Inbox',status:'active'}]:[]})}
+function fix(){['projects','tasks','mem','appr','log','biz','chat','rem'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=k==='projects'?[{id:'p0',name:'Inbox',status:'active'}]:[]})}
 function renderStatus(){const el=$('#st');if(!el)return;let ok=false,P=null;try{ok=!!ready();P=PROV[cfg.p]}catch(e){}
- el.innerHTML=ok&&P?`<i class="on"></i>${esc(P.name.replace(/ \(.*/,''))} · ${esc(cfg.m||P.model)}${call.on?' · on call':''}`:'<i class="off"></i>Add your Gemini key in More → Model'}
+ el.innerHTML=ok&&P?`<i class="on"></i>${esc(P.name.replace(/ \(.*/,''))} · ${esc(cfg.m||P.model)}${call.on?(LIVE.ready?' · live call':' · on call'):''}`:'<i class="off"></i>Add your Gemini key in More → Model'}
 function renderHome(){const d=new Date(),h=d.getHours();$('#greet').textContent=`Good ${h>=18||h<4?'evening':h<12?'morning':'afternoon'}, ${nm()}.`;
  let tz='';try{tz=new Intl.DateTimeFormat([], {timeZoneName:'short'}).formatToParts(d).find(p=>p.type==='timeZoneName')?.value||''}catch(e){}
  $('#clock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+(tz?' · '+tz:'');
  const n=pend().length,p=$('#pill'),t=n?(n===1?'1 thing needs you':n+' things need you'):'All clear';p.innerHTML=`<i class="sd ${n?'am':'on'}"></i>${t}`;p.setAttribute('aria-label',n?t+'. Open approvals.':'All clear. Open dashboard.');
- let ok=false;try{ok=!!ready()}catch(e){}$('#nokey').hidden=ok}
-function renderChat(){const c=$('#chat');const h=S.chat.slice(-40).map(m=>`<div class="msg ${m.r==='me'?'me':'vex'}">${m.r==='me'?esc(m.t):md(m.t)}</div>`).join('')+(busy?'<div class="msg vex typing">Thinking…</div>':'');
+ let ok=false;try{ok=!!ready()}catch(e){}$('#nokey').hidden=ok;try{const hx=$('#hx'),hh=homeX();if(hx&&hx._h!==hh){hx.innerHTML=hh;hx._h=hh}}catch(e){}}
+function renderChat(){const c=$('#chat');const h=S.chat.slice(-40).map(m=>`<div class="msg ${m.r==='me'?'me':'vex'}">${m.img?(THUMB.get(m.id)?`<img class="th" alt="Shared image" src="data:image/jpeg;base64,${THUMB.get(m.id)}">`:'<div class="tag" style="display:inline-flex;margin-bottom:6px">📷 Image</div>'):''}${m.r==='me'?esc(m.t):md(m.t)}${srcHTML(m.src)}</div>`).join('')+(busy?'<div class="msg vex typing">Thinking…</div>':'');
  const html=h||'<div class="m" style="text-align:center;padding:36px 10px">Talk or type. VEX remembers what matters and gets more useful over time.</div>';
  if(c._h!==html){c.innerHTML=html;c._h=html;if(tab==='Command')requestAnimationFrame(()=>window.scrollTo(0,document.documentElement.scrollHeight))}
- const rb=$('#runb');rb.textContent=planning?'Planning…':'Plan as project';rb.disabled=planning;$('#micb').setAttribute('aria-pressed',String(listening))}
+ const rb=$('#runb');rb.textContent=planning?'Planning…':'Plan project';rb.disabled=planning;$('#micb').setAttribute('aria-pressed',String(listening))}
 function render(){try{fix();renderStatus();const pa=pend().length;
  $('#nav').innerHTML=TABS.map(t=>`<button class="tab" type="button" data-t="${t}"${t===tab?' aria-current="page"':''} aria-label="${t}${t==='Dashboard'&&pa?', '+pa+' waiting':''}"><i>${IC[t]}</i>${t}${t==='Dashboard'&&pa?'<b></b>':''}</button>`).join('');
  if(shown!==tab){TABS.forEach(t=>$('#v-'+t).classList.toggle('on',t===tab));shown=tab;window.scrollTo(0,0)}
@@ -248,11 +270,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&call.on&&call.shown
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){return go(t.dataset.t)}
  const j=e.target.closest('[data-j]');if(j){const s=document.getElementById(j.dataset.j);if(s)s.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});return}
  const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,val=s=>($(s)?.value||'').trim();
+ try{if(jx(a,b,id))return}catch(err){log('Action failed ('+a+'): '+err.message,1);return render()}
  if(a==='call')return startCall();if(a==='hang')return hangUp();if(a==='callmin')return callShow(false);if(a==='callopen')return callShow(true);if(a==='callchat'){callShow(false);return go('Command')}
- if(a==='run')return run();if(a==='work')return work(id);if(a==='send'){const v=val('#cmd');if(v){$('#cmd').value='';draft='';chat(v)}return}if(a==='mic')return dictate();
+ if(a==='run')return run();if(a==='work')return work(id);if(a==='send'){const v=val('#cmd');if((v||pimg)&&!busy){$('#cmd').value='';draft='';const im=pimg;pimg=null;pimgShow();chat(v||'What’s in this image?',im?{img:{mimeType:im.mimeType,data:im.data},thumb:im.thumb}:undefined)}return}if(a==='mic')return dictate();
  if(a==='vo'){cfg.vo=!cfg.vo;if(!cfg.vo)stopSpeak();saveCfg();return render()}
  if(a==='name'){cfg.n=val('#un');saveCfg();log('Name set to '+nm());return save()}
- if(a==='vsave'||a==='vtest'){cfg.vm=$('#vm').value;cfg.vn=$('#vn').value;cfg.tm=val('#tm');cfg.cm=val('#cmod');const k=val('#vk');if(k)cfg.vk=k;saveCfg();ttsErr=0;if(a==='vsave'){log('Voice set to '+(cfg.vm==='device'?'on-device':'natural · '+cfg.vn));render();$('#vout').textContent='Saved.';return}
+ if(a==='vsave'||a==='vtest'){cfg.vm=$('#vm').value;cfg.vn=$('#vn').value;cfg.tm=val('#tm');cfg.cm=val('#cmod');if($('#lm'))cfg.lm=val('#lm');const k=val('#vk');if(k)cfg.vk=k;saveCfg();ttsErr=0;if(a==='vsave'){log('Voice set to '+(cfg.vm==='device'?'on-device':'natural · '+cfg.vn));render();$('#vout').textContent='Saved.';return}
   render();$('#vout').textContent='Speaking…';speak('Hello '+nm()+'. This is VEX. I’m ready when you are.',true).then(()=>{const o=$('#vout');if(o)o.textContent=lastVoice});return}
  if(a==='vclr'){cfg.vk='';saveCfg();log('Voice key removed');return render()}
  if(a==='fm'){S.mem=S.mem.filter(x=>x.id!==id);log('Forgot a memory')}
@@ -268,8 +291,9 @@ document.addEventListener('change',e=>{const el=e.target,a=el.dataset.a,id=el.da
  if(a==='st'){const t=S.tasks.find(x=>x.id===id);if(el.value!=='proposed'&&S.appr.some(x=>x.tid===id&&x.status!=='approved')){log('Blocked: “'+t.title+'” needs approval first',1);return render()}t.status=el.value;log('Task “'+t.title+'” → '+el.value)}
  const b=S.biz.find(x=>x.id===id);if(a==='bst'){b.stage=el.value;log(b.name+' moved to '+el.value)}if(a==='brev')b.rev=el.value;if(a==='bexp')b.exp=el.value;save()});
 document.addEventListener('input',e=>{if(e.target.id==='cmd'){draft=e.target.value;return}if(e.target.id==='q'){q=e.target.value;const m=$('#mlist');if(m)m.innerHTML=memList()}});
-async function init(){try{const l=LS.getItem('vex');if(l)S=JSON.parse(l)}catch(e){}try{fix()}catch(e){S={projects:[{id:'p0',name:'Inbox',status:'active'}],tasks:[],mem:[],appr:[],log:[],biz:[],chat:[]}}
+async function init(){try{const l=LS.getItem('vex');if(l)S=JSON.parse(l)}catch(e){}try{fix()}catch(e){S={projects:[{id:'p0',name:'Inbox',status:'active'}],tasks:[],mem:[],appr:[],log:[],biz:[],chat:[],rem:[]}}
  try{sample=ready()?makeSample():null}catch(e){sample=null}render();setInterval(()=>{if(tab==='Home')renderHome()},15000);
+ try{remInit();siriLaunch()}catch(e){log('Startup extras failed: '+e.message,1)}
  const C=window.claude;if(!C)return;
  try{C.use('dictation').then(d=>{dict=d;if(!d)return;d.onFinal(({text})=>{vbuf+=' '+text;draft=vbuf.trim();$('#cmd').value=draft});d.onState(({state})=>{listening=state==='listening';render();if(!listening&&vbuf.trim()){const t=vbuf.trim();vbuf='';$('#cmd').value='';chat(t)}})}).catch(()=>{})}catch(e){}
  const [d,u]=await Promise.all([C.use('db'),C.use('user')]).catch(()=>[]);if(!d||!u)return;
@@ -280,7 +304,7 @@ async function init(){try{const l=LS.getItem('vex');if(l)S=JSON.parse(l)}catch(e
 let draft='',listening=false,dict=null,dictRec=null,vbuf='',tgt=0,lvl=0,bump=0,lastVoice='',ttsErr=0,speaking=false,spkId=0,ttsCtl=null,cur=null,devName='';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
 const call={on:false,shown:false,state:'idle',rec:null,timer:null,interim:'',blocked:0,turn:0,mic:1};
-let AC=null,AN=null,FD=null;
+let AC=null,AN=null,FD=null,LFD=null;
 let AEL=null,elOK=false,silentURL='';
 function wavBlob(pcm,rate){const h=new ArrayBuffer(44),v=new DataView(h),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);return new Blob([h,pcm],{type:'audio/wav'})}
 function aSess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
@@ -318,8 +342,8 @@ function devSpeak(t,my){return new Promise(res=>{const ss=window.speechSynthesis
 try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
 
 // ---- Call mode ----
-const ST_TXT={listening:'Listening…',thinking:'Thinking…',speaking:'Speaking…',idle:'Tap the orb to talk',typing:'Type to VEX'};
-function cset(st,msg){call.state=st;const el=$('#cstate');if(el)el.textContent=ST_TXT[st]||st;const c=$('#call');if(c)c.dataset.s=st;const ty=$('#ctype');if(ty)ty.classList.toggle('show',true);if(msg!==undefined){const m=$('#cmsg');if(m)m.textContent=msg}}
+const ST_TXT={connecting:'Connecting…',listening:'Listening…',thinking:'Thinking…',speaking:'Speaking…',idle:'Tap the orb to talk',typing:'Type to VEX'};
+function cset(st,msg){const pv=call.state;call.state=st;if(call.on&&st!==pv&&(st==='listening'||st==='speaking'))chime(st==='listening'?'listen':'reply');const el=$('#cstate');if(el)el.textContent=ST_TXT[st]||st;const c=$('#call');if(c)c.dataset.s=st;const ty=$('#ctype');if(ty)ty.classList.toggle('show',true);if(msg!==undefined){const m=$('#cmsg');if(m)m.textContent=msg}}
 function callShow(v){call.shown=!!v;const c=$('#call');if(c){c.classList.toggle('open',call.shown);c.setAttribute('aria-hidden',String(!call.shown))}render()}
 function stopRec(){const r=call.rec;call.rec=null;clearTimeout(call.timer);if(r){try{r.abort()}catch(e){}}}
 const MIC={st:null,ctx:null,src:null,proc:null,buf:[],on:false,sp:false,lastV:0,t0:0,floor:.006,rate:48000};
@@ -354,10 +378,12 @@ async function micSend(frames){if(!call.on)return;cset('thinking','');const y=$(
 function startCall(){unlock(true);if(call.on)return callShow(true);call.on=true;call.blocked=0;['#cyou','#cvex','#cmsg'].forEach(s=>{const e=$(s);if(e)e.textContent=''});callShow(true);
  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
  if(!ready())return cset('typing','Add your Gemini key in More → Model so VEX can talk.');
+ const ct=$('#ctap');if(ct)ct.hidden=true;
+ if(useLive()){if(liveOK()){log('Call started (Live)');return liveStart()}log('Live call unavailable (no WebSocket, audio or microphone support here). Using standard voice.')}
  call.mic=canMic()&&cfg.p==='gemini'?1:0;if(!call.mic&&!SRc)return cset('typing','Voice input isn’t supported in this browser. Type below and VEX will answer out loud.');
  listen();log('Call started')}
 function listen(){return call.mic?micListen():callListen()}
-function hangUp(){if(!call.on)return callShow(false);call.on=false;call.turn++;micStop();stopRec();stopSpeak();cset('idle','');callShow(false);log('Call ended')}
+function hangUp(){const ct=$('#ctap');if(ct)ct.hidden=true;if(!call.on){camStop();return callShow(false)}call.on=false;call.turn++;liveStop();camStop();const cs=$('#cst');if(cs)cs.textContent='VEX · voice';micStop();stopRec();stopSpeak();cset('idle','');callShow(false);log('Call ended')}
 function callListen(force){if(!call.on)return;if(call.mic&&!force)return micListen();stopRec();stopSpeak();if(!SRc||call.blocked)return cset('typing');
  const r=new SRc();call.rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;aSess('auto');let fin='',done=false;call.interim='';
  const finish=()=>{if(done)return;done=true;clearTimeout(call.timer);const t=(fin+' '+call.interim).replace(/\s+/g,' ').trim();call.interim='';if(call.rec===r)call.rec=null;try{r.abort()}catch(e){}if(t)callHeard(t);else if(call.on)callListen()};
@@ -365,10 +391,10 @@ function callListen(force){if(!call.on)return;if(call.mic&&!force)return micList
  r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){done=true;call.rec=null;if(call.heard)return cset('idle','Tap the orb to talk.');call.blocked=1;return cset('typing','Microphone access is blocked. In Safari, tap aA → Website Settings → Microphone → Allow, or type below.')}log('Voice input: '+e.error,1)};
  r.onend=()=>{if(call.rec!==r||done)return;if((fin+call.interim).trim())return finish();call.rec=null;if(call.on&&call.state==='listening')setTimeout(()=>{if(call.on&&call.state==='listening'&&!call.rec)callListen()},200)};
  cset('listening','');try{r.start()}catch(e){call.rec=null;cset('idle','')}}
-async function callHeard(t,typed){if(!call.on)return;if(!typed)call.heard=1;call.turn++;micStop();stopRec();stopSpeak();const y=$('#cyou');if(y)y.textContent=t;const v=$('#cvex');if(v)v.textContent='';cset('thinking','');
+async function callHeard(t,typed){if(!call.on)return;if(LIVE.ready)return liveText(t);if(LIVE.on){const m=$('#cmsg'),i=$('#cti');if(m)m.textContent='One moment, still connecting…';if(i&&typed)i.value=t;return}if(!typed)call.heard=1;call.turn++;micStop();stopRec();stopSpeak();const y=$('#cyou');if(y)y.textContent=t;const v=$('#cvex');if(v)v.textContent='';cset('thinking','');
  const rep=await chat(t,{voice:true});if(!call.on)return;if(rep){if(v)v.textContent=rep;cset('speaking');await speak(rep,true)}
  if(call.on&&call.state==='speaking'){call.blocked?cset('typing'):listen()}else if(call.on&&call.state==='thinking')listen()}
-function corbTap(){unlock(true);if(!call.on)return startCall();if(!ready())return;call.blocked=0;if(call.state==='listening'&&MIC.on&&MIC.sp){MIC.lastV=0;return}listen()}
+function corbTap(){unlock(true);if(!call.on)return startCall();if(!ready())return;if(LIVE.on){if(LIVE.ready){LIVE.skip=true;liveFlush();liveTurnEnd(true);cset('listening','')}return}call.blocked=0;if(call.state==='listening'&&MIC.on&&MIC.sp){MIC.lastV=0;return}listen()}
 function dictate(){unlock();if(listening){try{dict?dict.stop():dictRec&&dictRec.stop()}catch(e){}return}stopSpeak();
  if(dict){vbuf='';dict.start().catch(e=>{log('Voice input: '+(e.code||e.message),1);render()});return}
  if(!SRc)return setCap('Voice input isn’t available in this browser. Type instead.');
@@ -383,11 +409,12 @@ function np(init){return{a:Math.random()*6.2832,r:init?.3+Math.random()*.7:.3+Ma
 function ctx2(c){try{return c&&c.getContext('2d')}catch(e){return null}}
 const OC=[[$('#orb'),ctx2($('#orb'))],[$('#corb'),ctx2($('#corb'))]],WV=[$('#wave'),ctx2($('#wave'))];
 function levels(t){const st=call.on?call.state:(speaking?'speaking':busy?'thinking':'idle');let real=false;
- if(speaking&&cur&&AN&&FD){AN.getByteFrequencyData(FD);real=true}
+ if(LIVE.on&&LIVE.an&&LIVE.srcs.size){try{if(!LFD||LFD.length!==LIVE.an.frequencyBinCount)LFD=new Uint8Array(LIVE.an.frequencyBinCount);LIVE.an.getByteFrequencyData(LFD);FD=LFD;real=FD.length>48}catch(e){}}
+ else if(speaking&&cur&&AN&&FD){AN.getByteFrequencyData(FD);real=true}
  bump*=.94;for(let i=0;i<NB;i++){const m=i<NB/2?i:NB-1-i;let g;
   if(real){const k=2+Math.floor(m/(NB/2)*44);g=Math.pow(FD[k]/255,1.4)*1.1}
   else if(st==='speaking')g=(.25+.45*Math.random())*(.55+.45*Math.sin(t*.011+m*.4));
-  else if(st==='listening')g=.1+.07*Math.sin(i*.45+t*.005)+bump*Math.random()*.55;
+  else if(st==='listening')g=.1+.07*Math.sin(i*.45+t*.005)+(LIVE.on?LIVE.inL*.9*(.6+.4*Math.sin(i*.7+t*.01)):bump*Math.random()*.55);
   else if(st==='thinking')g=.08+.28*Math.pow(Math.max(0,Math.sin(i*.105-t*.0042)),6);
   else g=.07+.05*Math.sin(i*.21+t*.0013)+.03*Math.sin(i*.9-t*.002);
   B[i]+=(Math.min(1,g)-B[i])*(real?.45:.18)}
@@ -436,7 +463,7 @@ async function callAny(prompt,json){try{return await call1(cfg.p,cfg.m,cfg.k,pro
 function parseJSON(t){t=String(t).replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('Model did not return valid JSON')}}
 async function gemRaw(model,parts){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.k},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:700}})});
  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===429)limHit('chat');const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count('chat',j.usageMetadata?.totalTokenCount);return (j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
-async function voiceCall(prompt,audio){if(!cfg.k){const e=new Error('no key');e.code='no_key';throw e}const parts=[{text:prompt}];if(audio)parts.push({inlineData:audio});
+async function voiceCall(prompt,audio,img){if(!cfg.k){const e=new Error('no key');e.code='no_key';throw e}const parts=[{text:prompt}];if(audio)parts.push({inlineData:audio});if(img)parts.push({inlineData:img});
  const fast=(cfg.cm||'gemini-3.5-flash-lite').trim();
  try{return parseJSON(await gemRaw(fast,parts))}catch(e){if(e.code===401||e.code===403)throw e;if(fast===(cfg.m||PROV.gemini.model))throw e;log('Fast call model failed ('+(e.code||e.message)+'), using main model',1);return parseJSON(await gemRaw(cfg.m||PROV.gemini.model,parts))}}
 function makeSample(){const f=async(prompt)=>({text:await callAny(prompt,false)});f.json=async(prompt)=>parseJSON(await callAny(prompt,true));return f}
@@ -455,17 +482,202 @@ async function work(id){const t=S.tasks.find(x=>x.id===id);if(!t||t.w)return;if(
   t.audit=String(a.text);const ok=/PASS/.test(t.audit);if(ok)t.status='done';log('Auditor '+(ok?'verified: ':'asked for revision: ')+t.title)}
  catch(e){log('Agent error on “'+t.title+'”: '+(e.code||e.message),1)}
  t.w=0;save();say(t.audit&&/PASS/.test(t.audit)?'Done and verified: '+t.title:'This one needs your look: '+t.title)}
-async function chat(text,o){o=o||{};if(!text||busy)return '';draft='';S.chat.push({r:'me',t:text});S.chat=S.chat.slice(-40);
+async function chat(text,o){o=o||{};if(!text||busy)return '';draft='';const me0={r:'me',t:o.label||text};if(o.img){me0.img=1;me0.id=uid_();if(o.thumb)THUMB.set(me0.id,o.thumb)}S.chat.push(me0);S.chat=S.chat.slice(-40);
  if(!sample){const m='No model is set up yet, so I saved that as a proposed task. Add your Gemini key in More → Model.';S.chat.push({r:'vex',t:m});S.tasks.unshift({id:uid_(),title:text,pid:'p0',agent:'core',pri:'med',status:'proposed'});save();if(!o.voice)say(m);return m}
  busy=true;render();const isA=!!o.audio,meIdx=S.chat.length-1;
  const mem=S.mem.slice(0,o.voice?25:60).map(m=>'- ['+m.kind+'] '+m.text).join('\n')||'nothing yet',hist=S.chat.slice(o.voice?-8:-12,isA?-1:undefined).map(m=>(m.r==='me'?'User: ':'VEX: ')+m.t).join('\n'),open=S.tasks.filter(t=>t.status!=='done').slice(0,12).map(t=>t.title+' ('+t.status+')').join('; ')||'none';
- try{const P_=`${o.voice?'This is a live voice call. Reply in one or two short, natural spoken sentences with no lists, symbols or markdown.\n':''}${isA?'The user just spoke; their audio is attached. Transcribe it into "heard" and answer it. If the audio has no clear speech, return heard "" and reply "".\n':''}You are VEX, a personal AI operating system with a calm, warm, capable manner, like Jarvis. Answer in 1-3 short sentences that sound natural spoken aloud, unless the user asks you to brainstorm, plan or go deeper: then give a fuller, structured answer with concrete ideas. You cannot take external actions (no web, email, payments, deploys); never claim you did. Use what you know about the user naturally.\nMemory:\n${mem}\nOpen tasks: ${open}\nConversation:\n${hist}\nReturn only JSON: {"reply":"...","learn":["new durable facts about the user, their preferences, or lessons on how to help them better, from this exchange only; [] if none; never secrets or passwords"],"tasks":[{"title":"...","agent":"dev|res|str|biz|aud","needsApproval":false,"reason":""}]}. Add tasks only if the user clearly asked for work to be done. needsApproval is true for spending, credentials, deploying, external messages, sharing private info, deleting or permission changes.${isA?' Also include "heard":"exact transcript of the user audio".':''}`;
-  const r=o.voice&&cfg.p==='gemini'?await voiceCall(P_,o.audio):await sample.json(P_,{cache:false,modelTier:'quick'});
+ if(!o.voice&&!isA&&cfg.p==='gemini'&&cfg.k){try{const tr=await toolChat(text,o,hist);if(tr.t){S.chat.push(tr.src.length?{r:'vex',t:tr.t,src:tr.src}:{r:'vex',t:tr.t});busy=false;setCap('');save();say(tr.t);return tr.t}}catch(e){if(e.code===401||e.code===403||(e.code===429&&!cfg.fp)){busy=false;log('VEX Core error: '+(e.code||e.message),1);const m=e.code===429?'I’ve hit the free usage limit for now. Try again shortly, or add a backup in More → Model.':'My API key isn’t working. Check it in More → Model.';S.chat.push({r:'vex',t:m});save();say(m);return m}log('Tool chat unavailable ('+(e.code||e.message)+'), using standard chat',1)}}
+ try{const P_=`${o.voice?'This is a live voice call. Reply in one or two short, natural spoken sentences with no lists, symbols or markdown.\n':''}${o.img?(cfg.p==='gemini'?'The user shared an image (attached). Their message: '+text+'\n':'The user tried to share an image, but this model can’t see images; say so briefly and suggest switching to Gemini. Their message: '+text+'\n'):''}${isA?'The user just spoke; their audio is attached. Transcribe it into "heard" and answer it. If the audio has no clear speech, return heard "" and reply "".\n':''}You are VEX, a personal AI operating system with a calm, warm, capable manner, like Jarvis. Answer in 1-3 short sentences that sound natural spoken aloud, unless the user asks you to brainstorm, plan or go deeper: then give a fuller, structured answer with concrete ideas. You cannot take external actions (no web, email, payments, deploys); never claim you did. Use what you know about the user naturally.\nMemory:\n${mem}\nOpen tasks: ${open}\nConversation:\n${hist}\nReturn only JSON: {"reply":"...","learn":["new durable facts about the user, their preferences, or lessons on how to help them better, from this exchange only; [] if none; never secrets or passwords"],"tasks":[{"title":"...","agent":"dev|res|str|biz|aud","needsApproval":false,"reason":""}]}. Add tasks only if the user clearly asked for work to be done. needsApproval is true for spending, credentials, deploying, external messages, sharing private info, deleting or permission changes.${isA?' Also include "heard":"exact transcript of the user audio".':''}`;
+  const r=o.voice&&cfg.p==='gemini'?await voiceCall(P_,o.audio,o.img):o.img&&cfg.p==='gemini'?parseJSON(await gemRaw(cfg.m||PROV.gemini.model,[{text:P_},{inlineData:o.img}])):await sample.json(P_,{cache:false,modelTier:'quick'});
   if(isA){const h=String(r.heard||'').trim();if(!h&&!String(r.reply||'').trim()){S.chat.splice(meIdx,1);busy=false;render();return '__empty__'}S.chat[meIdx].t=h||'(voice)'}
   const rep=String(r.reply||'Done.');S.chat.push({r:'vex',t:rep});
   const L=(r.learn||[]).map(String).filter(x=>x&&!S.mem.some(m=>m.text===x)).slice(0,4);L.forEach(x=>S.mem.unshift({id:uid_(),kind:'learned',text:x,t:Date.now()}));S.mem=S.mem.slice(0,250);if(L.length)log('Learned '+L.length+': '+L.join(' | '));
   (r.tasks||[]).slice(0,5).forEach(s=>{const t={id:uid_(),title:String(s.title),pid:'p0',agent:AG[s.agent]?s.agent:'core',pri:'med',status:'proposed'};S.tasks.push(t);if(s.needsApproval)S.appr.unshift({id:uid_(),tid:t.id,what:t.title,why:String(s.reason||''),status:'pending'});log('Task proposed: '+t.title)});
   busy=false;setCap('');save();if(!o.voice)say(rep);return rep}
  catch(e){busy=false;log('VEX Core error: '+(e.code||e.message),1);const m=e.code===429?'I’ve hit the free usage limit for now. Try again shortly, or add a backup in More → Model.':e.code===401||e.code==='no_key'?'My API key isn’t working. Check it in More → Model.':'Something went wrong reaching my core. Try again in a moment.';S.chat.push({r:'vex',t:m});save();if(!o.voice)say(m);return m}}
+// ---- Jarvis layer: tools, Live calls, vision, reminders, feel, backup ----
+const THUMB=new Map(),GUIDE='Here’s my screen. Guide me step by step: tell me exactly what to tap next, one step at a time.';
+const safe=f=>(...a)=>{try{return f(...a)}catch(e){log('Error: '+e.message,1)}};
+let pimg=null,imp=null,TFULL=true,FX=null,toastT=null;
+const SECRET_RX=/password|passcode|api[ _-]?key|secret key|private key|seed phrase|\bpin\b|\b(?:\d[ -]?){13,19}\b|social security|\bssn\b/i;
+const GATE_RX=/\b(buy|purchase|pay|spend|subscri\w*|password|credential\w*|deploy\w*|publish|send|email|e-mail|text message|dm|post to|post on|share|delete|wipe|permission\w*)\b/i;
+const FDECL=[
+ {name:'add_task',description:'Add a task to Julian’s VEX task list (Inbox, status proposed). Use when he asks for work to be done or tracked.',parameters:{type:'OBJECT',properties:{title:{type:'STRING',description:'Short task title'},agent:{type:'STRING',enum:['core','dev','res','str','biz','aud'],description:'Which VEX agent should do it: dev developer, res researcher, str strategist, biz business operator, aud auditor'},priority:{type:'STRING',enum:['high','med','low']}},required:['title']}},
+ {name:'remember',description:'Save one durable fact about Julian, his preferences, or how to help him better. Never passwords, keys, codes or card numbers.',parameters:{type:'OBJECT',properties:{fact:{type:'STRING'}},required:['fact']}},
+ {name:'list_tasks',description:'List Julian’s open VEX tasks and how many approvals are waiting.'},
+ {name:'request_approval',description:'Queue a consequential action for Julian’s explicit approval in VEX. Required for anything in: '+GATED.join(', ')+'. This does NOT perform the action.',parameters:{type:'OBJECT',properties:{action:{type:'STRING',description:'What would be done'},reason:{type:'STRING',description:'Why it is needed'}},required:['action']}},
+ {name:'set_reminder',description:'Set an in-app reminder that alerts Julian after the given number of minutes (while VEX is open).',parameters:{type:'OBJECT',properties:{text:{type:'STRING'},minutes_from_now:{type:'NUMBER'}},required:['text','minutes_from_now']}},
+ {name:'log_business',description:'Log a business note or opportunity in VEX’s Business tracker.',parameters:{type:'OBJECT',properties:{note:{type:'STRING'}},required:['note']}},
+ {name:'get_time',description:'Get the current local date and time.'}];
+function persona(voice){const n=nm(),mem=S.mem.slice(0,voice?20:40).map(m=>'- '+m.text).join('\n')||'nothing yet',open=S.tasks.filter(t=>t.status!=='done').slice(0,10).map(t=>'- '+t.title+' ('+t.status+')').join('\n')||'none',rem=(S.rem||[]).filter(r=>!r.done).slice(0,5).map(r=>'- '+r.text+' at '+tm(r.at)).join('\n')||'none';
+ return `You are VEX, ${n}’s personal AI operating system: calm, quietly witty, precise and loyal, in the spirit of Jarvis. Address him as ${n} now and then, not in every line. ${voice?'This is a live voice conversation: keep replies to one or two short spoken sentences with no lists or markdown, and stop gracefully when he interrupts.':'Answer in 1-3 short sentences unless he asks you to brainstorm, plan or go deeper; then give a fuller, structured answer.'}
+Local time: ${new Date().toLocaleString()}.
+Tools: add_task when he wants work done or tracked; remember for durable new facts about him or how to help him better (never secrets); list_tasks; set_reminder; log_business; get_time; Google Search for live facts${voice?'':'; URL context to read any link he pastes'}. You cannot spend money, send messages, deploy, share private info, delete data, touch credentials or change permissions yourself. For any of these (${GATED.join(', ')}) call request_approval and tell him it is waiting for his approval in the Dashboard. Never claim you did something you did not do.${voice?' If he shares a screenshot or camera view, guide him one step at a time: say exactly what to tap next, then wait for him.':''}
+What you know about ${n}:\n${mem}\nOpen tasks:\n${open}\nUpcoming reminders:\n${rem}\nApprovals waiting: ${pend().length}`}
+async function runTool(n,a){a=a&&typeof a==='object'?a:{};const s=v=>String(v==null?'':v).trim().slice(0,300);let r;
+ switch(n){
+  case 'add_task':{const title=s(a.title);if(!title)return 'Missing title.';const t={id:uid_(),title,pid:'p0',agent:AG[a.agent]?a.agent:'core',pri:['high','med','low'].includes(a.priority)?a.priority:'med',status:'proposed'};S.tasks.push(t);const g=GATE_RX.test(title);if(g)S.appr.unshift({id:uid_(),tid:t.id,what:title,why:'Flagged automatically: this may need your sign-off.',status:'pending'});log('Task added by VEX: '+title);r='Added to the Inbox as a proposed task'+(g?'. It also needs '+nm()+'’s approval before it can run':'')+'.';break}
+  case 'remember':{const f=s(a.fact);if(!f)return 'Nothing to remember.';if(SECRET_RX.test(f))return 'Not saved: VEX never stores passwords, keys, codes or card numbers.';if(!S.mem.some(m=>String(m.text).toLowerCase()===f.toLowerCase())){S.mem.unshift({id:uid_(),kind:'learned',text:f,t:Date.now()});S.mem=S.mem.slice(0,250);log('Learned: '+f)}r='Saved to memory.';break}
+  case 'list_tasks':{const o=S.tasks.filter(t=>t.status!=='done').slice(0,15);return (o.length?o.map(t=>t.title+' ('+t.status+', '+t.pri+')').join('; '):'No open tasks.')+' Approvals waiting: '+pend().length+'.'}
+  case 'request_approval':{const w=s(a.action);if(!w)return 'Missing action.';S.appr.unshift({id:uid_(),what:w,why:s(a.reason),status:'pending'});log('Approval requested: '+w);r='Queued for '+nm()+'’s approval in Dashboard → Needs your decision. It has NOT been done, and VEX cannot do it itself.';break}
+  case 'set_reminder':{const x=s(a.text),m=Number(a.minutes_from_now);if(!x)return 'Missing reminder text.';if(!isFinite(m)||m<0)return 'Need minutes_from_now as a number of minutes.';const it={id:uid_(),text:x,at:Date.now()+Math.min(m,525600)*6e4,done:0};S.rem.push(it);remArm(it);log('Reminder set: '+x+' · '+tm(it.at));r='Reminder set for '+new Date(it.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'. It alerts while VEX is open.';break}
+  case 'log_business':{const x=s(a.note);if(!x)return 'Missing note.';S.biz.unshift({id:uid_(),name:x.slice(0,140),stage:'idea',rev:'',exp:''});log('Business note: '+x);r='Logged in Dashboard → Business as an idea. Totals only count items '+nm()+' marks verified.';break}
+  case 'get_time':return new Date().toLocaleString([], {weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  default:return 'Unknown tool: '+n}
+ save();return r}
+// typed chat on Gemini: search + url context + functions, max 3 rounds
+async function gemTools(model,contents,full){const tools=[{functionDeclarations:FDECL}];if(full)tools.unshift({google_search:{}},{url_context:{}});
+ const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':cfg.k},body:JSON.stringify({systemInstruction:{parts:[{text:persona(false)}]},contents,tools})});
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===429)limHit('chat');const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count('chat',j.usageMetadata?.totalTokenCount);return j}
+async function toolChat(text,o,hist){const model=(cfg.m||PROV.gemini.model).trim(),parts=[{text:`Conversation so far (latest message last):\n${hist}${/https?:\/\//.test(text)?'\n(The latest message contains a link: read it with URL context before answering.)':''}${o.img?'\n(The image he shared is attached.)':''}`}];if(o.img)parts.push({inlineData:o.img});
+ const contents=[{role:'user',parts}],src=[],done=[];
+ for(let i=0;i<3;i++){let j;try{j=await gemTools(model,contents,TFULL)}catch(e){if(TFULL&&e.code===400){TFULL=false;log('Search tools not accepted with functions ('+String(e.message).slice(0,80)+'); using functions only',1);j=await gemTools(model,contents,false)}else throw e}
+  const cand=(j.candidates||[])[0]||{},ps=(cand.content&&cand.content.parts)||[];
+  ((cand.groundingMetadata&&cand.groundingMetadata.groundingChunks)||[]).forEach(g=>{const w=g.web||g.retrievedContext;if(w&&w.uri&&!src.some(x=>x.u===w.uri))src.push({u:String(w.uri),t:String(w.title||'').slice(0,60)})});
+  const fc=ps.filter(p=>p.functionCall);if(!fc.length)return{t:ps.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim(),src:src.slice(0,3)};
+  contents.push({role:'model',parts:ps});const rs=[];
+  for(const p of fc){const f=p.functionCall;let res;try{res=await runTool(f.name,f.args||{})}catch(e){res='Error: '+e.message}done.push(res);rs.push({functionResponse:{name:f.name,id:f.id,response:{result:res}}})}
+  contents.push({role:'user',parts:rs})}
+ return{t:'Done. '+done.slice(-3).join(' '),src:src.slice(0,3)}}
+function srcHTML(s){if(!Array.isArray(s)||!s.length)return '';const a=s.filter(x=>/^https?:\/\//.test(x.u)).slice(0,3).map(x=>{let h=x.t;if(!h){try{h=new URL(x.u).hostname}catch(e){h='link'}}return `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(h)}</a>`});return a.length?'<div class="src">Sources: '+a.join(', ')+'</div>':''}
+// ---- Live calls ----
+const LIVE={on:false,ws:null,ready:false,ctx:null,st:null,src:null,proc:null,an:null,t:0,srcs:new Set(),inT:'',outT:'',ib:[],rp:0,inL:0,retry:0,gen:0,to:null,tc:false,tk:0,cam:null,camT:null,skip:false};
+const LIVE_URL='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=';
+const liveOK=()=>!!(window.WebSocket&&(window.AudioContext||window.webkitAudioContext)&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+const useLive=()=>cfg.p==='gemini'&&cfg.lv!==false&&!!cfg.k;
+function u8b64(u){let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)}
+function b64u8(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function utf8(u){try{if(typeof TextDecoder!=='undefined')return new TextDecoder().decode(u)}catch(e){}let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));try{return decodeURIComponent(escape(s))}catch(e){return s}}
+function lsend(o){try{if(LIVE.ws&&LIVE.ws.readyState===1){LIVE.ws.send(JSON.stringify(o));return true}}catch(e){log('Live send failed: '+e.message,1)}return false}
+function setupMsg(){return{setup:{model:'models/'+String(cfg.lm||'gemini-4-live').trim().replace(/^models\//,''),generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.vn||'Charon'}}}},systemInstruction:{parts:[{text:persona(true)}]},tools:[{googleSearch:{}},{functionDeclarations:FDECL}],inputAudioTranscription:{},outputAudioTranscription:{}}}}
+async function liveStart(re){const g=++LIVE.gen;LIVE.on=true;LIVE.ready=false;LIVE.tc=false;if(!re){LIVE.retry=0;cset('connecting','')}
+ try{aSess('play-and-record');const A=window.AudioContext||window.webkitAudioContext;if(!LIVE.ctx||LIVE.ctx.state==='closed'){LIVE.ctx=new A();LIVE.an=null}
+  const c=LIVE.ctx;try{const p=c.resume&&c.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  if(!LIVE.an){try{LIVE.an=c.createAnalyser();LIVE.an.fftSize=256;LIVE.an.connect(c.destination)}catch(e){LIVE.an=null}}
+  const ws=new WebSocket(LIVE_URL+encodeURIComponent(cfg.k));try{ws.binaryType='arraybuffer'}catch(e){}LIVE.ws=ws;
+  clearTimeout(LIVE.to);LIVE.to=setTimeout(safe(()=>{if(g===LIVE.gen&&!LIVE.ready)liveFail('setup timed out')}),12000);
+  ws.onopen=safe(()=>{if(g===LIVE.gen)lsend(setupMsg())});
+  ws.onmessage=safe(ev=>{if(g===LIVE.gen)liveMsg(ev.data,g)});
+  ws.onerror=safe(()=>{if(g===LIVE.gen&&!LIVE.ready)liveFail('connection error')});
+  ws.onclose=safe(ev=>{if(g===LIVE.gen)liveClosed(ev||{})});
+  if(!LIVE.st){let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+   catch(e){if(g===LIVE.gen)liveFail(/NotAllowed|Security/i.test(e&&e.name||'')?'microphone blocked':'microphone unavailable');return}
+   if(g!==LIVE.gen||!call.on||!LIVE.on){try{st.getTracks().forEach(t=>t.stop())}catch(e){}return}LIVE.st=st}
+  if(LIVE.ready)liveMic()}
+ catch(e){if(g===LIVE.gen)liveFail(e.message||'could not start')}}
+function liveFail(reason,lim){liveStop();if(!call.on)return;log('Live call unavailable ('+reason+'). Using standard voice.',1);
+ call.mic=canMic()&&cfg.p==='gemini'?1:0;if(!call.mic&&!SRc)return cset('typing','Voice input isn’t supported in this browser. Type below.');listen();
+ if(lim)setTimeout(()=>{const m=$('#cmsg');if(call.on&&m&&!m.textContent)m.textContent='Live voice hit its usage limit, so I switched to standard voice.'},1200)}
+function liveClosed(ev){const why=String(ev.reason||''),code=ev.code||0;
+ if(/RESOURCE_EXHAUSTED|quota|429|rate.?limit/i.test(why)){limHit('chat');log('Live limit reached ('+code+' '+why.slice(0,80)+')',1);return liveFail('usage limit',1)}
+ if(!call.on||!LIVE.on)return;
+ if(!LIVE.ready)return liveFail('closed before setup, code '+code+(why?': '+why.slice(0,100):''));
+ if(LIVE.retry<1){LIVE.retry++;log('Live connection dropped (code '+code+'), reconnecting once',1);return liveReconnect()}
+ liveFail('connection lost again, code '+code)}
+function liveReconnect(){LIVE.ready=false;const ws=LIVE.ws;LIVE.ws=null;if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;try{ws.close(1000)}catch(e){}}liveFlush();liveTurnEnd(true);cset('connecting','Reconnecting…');liveStart(true)}
+function liveStop(){LIVE.gen++;LIVE.on=false;LIVE.ready=false;clearTimeout(LIVE.to);camStop();const ws=LIVE.ws;LIVE.ws=null;
+ if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;try{if(ws.readyState<2)ws.close(1000,'hang up')}catch(e){}}
+ try{if(LIVE.proc){LIVE.proc.onaudioprocess=null;LIVE.proc.disconnect()}}catch(e){}try{LIVE.src&&LIVE.src.disconnect()}catch(e){}try{LIVE.st&&LIVE.st.getTracks().forEach(t=>t.stop())}catch(e){}
+ LIVE.st=LIVE.src=LIVE.proc=null;LIVE.ib=[];LIVE.rp=0;LIVE.inL=0;liveFlush();liveTurnEnd(true);const cs=$('#cst');if(cs)cs.textContent='VEX · voice'}
+function liveMic(){if(LIVE.proc||!LIVE.st||!LIVE.ctx)return;const c=LIVE.ctx;
+ try{LIVE.src=c.createMediaStreamSource(LIVE.st);LIVE.proc=c.createScriptProcessor(2048,1,1);const rate=c.sampleRate||48000,ratio=rate/16000;
+  LIVE.proc.onaudioprocess=ev=>{try{if(!LIVE.ready)return;const d=ev.inputBuffer.getChannelData(0);let e=0;for(let i=0;i<d.length;i++)e+=d[i]*d[i];LIVE.inL=Math.min(1,Math.sqrt(e/d.length)*10);if(LIVE.inL>.15)bump=1;
+   let p=LIVE.rp;while(p<d.length){const a=Math.floor(p),b=Math.min(d.length,Math.max(a+1,Math.floor(p+ratio)));let sm=0;for(let k=a;k<b;k++)sm+=d[k];const v=Math.max(-1,Math.min(1,sm/(b-a)));LIVE.ib.push(v<0?v*32768:v*32767);p+=ratio}LIVE.rp=p-d.length;
+   while(LIVE.ib.length>=1600){const pcm=Int16Array.from(LIVE.ib.splice(0,1600));lsend({realtimeInput:{audio:{data:u8b64(new Uint8Array(pcm.buffer)),mimeType:'audio/pcm;rate=16000'}}})}}catch(err){}};
+  LIVE.src.connect(LIVE.proc);LIVE.proc.connect(c.destination)}catch(e){liveFail('microphone stream failed: '+e.message)}}
+async function liveMsg(d,g){let m;try{if(typeof d!=='string')d=d&&d.byteLength!==undefined?utf8(new Uint8Array(d)):d&&d.arrayBuffer?utf8(new Uint8Array(await d.arrayBuffer())):String(d);m=JSON.parse(d)}catch(e){return}
+ if(g!==LIVE.gen)return;
+ try{if(m.setupComplete!==undefined){LIVE.ready=true;clearTimeout(LIVE.to);liveMic();const cs=$('#cst');if(cs)cs.textContent='VEX · live';cset('listening','');log('Live call connected');render()}
+  if(m.error){const es=JSON.stringify(m.error);log('Live error: '+es.slice(0,120),1);if(/RESOURCE_EXHAUSTED|429|quota/i.test(es)){limHit('chat');return liveFail('usage limit',1)}}
+  const sc=m.serverContent;
+  if(sc){if(sc.interrupted){LIVE.skip=false;liveFlush();liveTurnEnd(true);if(call.on)cset('listening')}
+   if(sc.inputTranscription&&sc.inputTranscription.text){LIVE.inT+=sc.inputTranscription.text;const y=$('#cyou');if(y)y.textContent=LIVE.inT.trim();bump=1}
+   if(sc.outputTranscription&&sc.outputTranscription.text&&!LIVE.skip){LIVE.outT+=sc.outputTranscription.text;const v=$('#cvex');if(v)v.textContent=LIVE.outT.trim()}
+   ((sc.modelTurn&&sc.modelTurn.parts)||[]).forEach(p=>{if(p.inlineData&&p.inlineData.data)livePlay(p.inlineData.data,p.inlineData.mimeType)});
+   if(sc.turnComplete){LIVE.skip=false;LIVE.tc=true;liveTurnEnd();if(!LIVE.srcs.size&&call.on&&LIVE.ready)cset('listening')}}
+  if(m.toolCall)await liveTools(m.toolCall.functionCalls||[]);
+  if(m.usageMetadata)LIVE.tk=+m.usageMetadata.totalTokenCount||LIVE.tk;
+  if(m.goAway){log('Live session ending soon (goAway)',0);if(LIVE.retry<1){LIVE.retry++;liveReconnect()}}}
+ catch(e){log('Live message error: '+e.message,1)}}
+function livePlay(b,mime){const c=LIVE.ctx;if(!c||LIVE.skip)return;const u=b64u8(b),n=u.length>>1;if(!n)return;
+ const dv=new DataView(u.buffer,u.byteOffset,n*2),rate=+((/rate=(\d+)/.exec(mime||'')||[])[1])||24000,buf=c.createBuffer(1,n,rate),ch=buf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+ const s=c.createBufferSource();s.buffer=buf;s.connect(LIVE.an||c.destination);const now=c.currentTime||0;if(LIVE.t<now+.04)LIVE.t=now+.04;s.start(LIVE.t);LIVE.t+=buf.duration||n/rate;LIVE.srcs.add(s);LIVE.tc=false;
+ s.onended=()=>{try{LIVE.srcs.delete(s);if(!LIVE.srcs.size&&LIVE.tc&&call.on&&LIVE.ready&&call.state==='speaking')cset('listening')}catch(e){}};if(call.state!=='speaking')cset('speaking')}
+function liveFlush(){LIVE.srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});LIVE.srcs.clear();LIVE.t=0}
+function liveTurnEnd(partial){const a=LIVE.inT.trim(),b=LIVE.outT.trim();LIVE.inT='';LIVE.outT='';if(!a&&!b)return;if(a)S.chat.push({r:'me',t:a});if(b){S.chat.push({r:'vex',t:b+(partial?' …':'')});count('chat',LIVE.tk);LIVE.tk=0}S.chat=S.chat.slice(-40);save()}
+async function liveTools(fcs){const out=[];for(const f of fcs){let r;try{r=await runTool(f.name,f.args||{})}catch(e){r='Error: '+e.message}out.push({id:f.id,name:f.name,response:{result:r}})}if(out.length)lsend({toolResponse:{functionResponses:out}})}
+function liveText(t){LIVE.inT=t+' ';const y=$('#cyou');if(y)y.textContent=t;lsend({realtimeInput:{text:t}})}
+// ---- Vision: screenshots, camera, chat images ----
+function readAs(f,how){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Could not read the file'));r[how](f)})}
+async function imgPrep(f,max){max=max||1024;try{let bmp=null,url='';if(window.createImageBitmap){try{bmp=await createImageBitmap(f)}catch(e){bmp=null}}
+  if(!bmp){url=URL.createObjectURL(f);bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Could not read that image'));setTimeout(()=>rej(new Error('Image took too long to load')),8000);i.src=url})}
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight;if(!w||!h)throw new Error('Empty image');
+  const draw=(m,q)=>{const k=Math.min(1,m/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return String(c.toDataURL('image/jpeg',q)||'')};
+  const d=draw(max,.82),th=draw(200,.7);if(url)URL.revokeObjectURL(url);try{bmp.close&&bmp.close()}catch(e){}if(!/^data:image\/jpeg;base64,/.test(d))throw new Error('Image export failed');
+  return{mimeType:'image/jpeg',data:d.split(',')[1],thumb:/^data:image\/jpeg;base64,/.test(th)?th.split(',')[1]:''}}
+ catch(e){if(f&&f.size<4e6&&/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type)){const u=String(await readAs(f,'readAsDataURL'));return{mimeType:f.type,data:u.split(',')[1]||'',thumb:''}}throw e}}
+function pimgShow(){const v=$('#pimgv');if(!v)return;v.hidden=!pimg;const i=v.querySelector('img');if(i){i.hidden=!(pimg&&pimg.thumb);i.src=pimg&&pimg.thumb?'data:image/jpeg;base64,'+pimg.thumb:''}}
+async function visionSend(img,label){try{if(LIVE.ready){lsend({realtimeInput:{video:{data:img.data,mimeType:img.mimeType}}});LIVE.inT='('+(label||'screenshot')+') ';const y=$('#cyou');if(y)y.textContent='📷 '+(label||'Screenshot')+' sent';lsend({realtimeInput:{text:GUIDE}});return}
+  if(!call.on){const r=await chat(GUIDE,{img});return r}
+  call.turn++;micStop();stopRec();stopSpeak();const y=$('#cyou');if(y)y.textContent='📷 '+(label||'Screenshot');const v=$('#cvex');if(v)v.textContent='';cset('thinking','');
+  const rep=await chat(GUIDE,{voice:true,img});if(!call.on)return;if(rep){if(v)v.textContent=rep;cset('speaking');await speak(rep,true)}
+  if(call.on&&(call.state==='speaking'||call.state==='thinking'))call.blocked?cset('typing'):listen()}
+ catch(e){log('Screen guide failed: '+e.message,1);const m=$('#cmsg');if(m)m.textContent='I couldn’t use that image. Try another screenshot.'}}
+function snap(v,max){try{const w=v.videoWidth,h=v.videoHeight;if(!w||!h)return '';const k=Math.min(1,max/Math.max(w,h)),c=snap.c||(snap.c=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=String(c.toDataURL('image/jpeg',.6)||'');return d.startsWith('data:image/jpeg')?d.split(',')[1]:''}catch(e){return ''}}
+function camBtn(on){const b=$('#camb');if(b)b.setAttribute('aria-pressed',String(!!on));const v=$('#camv');if(v)v.hidden=!on}
+function camStop(){clearInterval(LIVE.camT);LIVE.camT=null;const st=LIVE.cam;LIVE.cam=null;try{st&&st.getTracks().forEach(t=>t.stop())}catch(e){}const v=$('#camv');if(v){try{v.srcObject=null}catch(e){}}camBtn(false)}
+async function camToggle(){if(LIVE.cam)return camStop();const m=$('#cmsg');
+ try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('camera not supported here');
+  const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});LIVE.cam=st;const v=$('#camv');try{v.srcObject=st}catch(e){}camBtn(true);try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}
+  if(!LIVE.ready){if(m)m.textContent='Taking a snapshot for VEX…';setTimeout(()=>{const b=snap(v,1024);camStop();if(m)m.textContent='';if(b)visionSend({mimeType:'image/jpeg',data:b},'Camera snapshot');else if(m)m.textContent='The camera didn’t give a picture. Try Screenshot instead.'},900);return}
+  LIVE.camT=setInterval(()=>{if(!LIVE.ready||!LIVE.cam)return;const b=snap(v,768);if(b)lsend({realtimeInput:{video:{data:b,mimeType:'image/jpeg'}}})},1000);log('Camera sharing on')}
+ catch(e){camStop();log('Camera unavailable: '+(e.name||e.message),1);if(m)m.textContent=/NotAllowed|Security/i.test(e&&e.name||'')?'Camera access is blocked. In Safari, tap aA → Website Settings → Camera → Allow.':'I couldn’t open the camera.'}}
+// ---- Reminders, brief, toast, chimes ----
+function toast(t){const el=$('#toast');if(!el)return;el.textContent=t;el.hidden=false;requestAnimationFrame(()=>el.classList.add('show'));clearTimeout(toastT);toastT=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true},350)},7000)}
+function fxCtx(){try{for(const c of [LIVE.ctx,MIC.ctx])if(c&&c.state!=='closed'&&c.createOscillator)return c;if(FX&&FX.state!=='closed')return FX;const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;FX=new A();const p=FX.resume&&FX.resume();if(p&&p.catch)p.catch(()=>{});return FX}catch(e){return null}}
+function chime(k){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+ try{const c=fxCtx();if(!c||!c.createOscillator||!c.createGain)return;const t=c.currentTime||0,f=k==='listen'?[660,990]:k==='alert'?[880,660,880]:[520,780],o=c.createOscillator(),g=c.createGain(),L=.07*f.length;o.type='sine';f.forEach((x,i)=>o.frequency.setValueAtTime(x,t+i*.07));g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(k==='alert'?.08:.04,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+L+.06);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+L+.08)}catch(e){}}
+function remArm(r){const d=r.at-Date.now();if(d<2e9)setTimeout(remTick,Math.max(0,d)+40)}
+function remTick(){try{const now=Date.now(),due=(S.rem||[]).filter(r=>!r.done&&r.at<=now);if(!due.length)return;
+  due.forEach(r=>{r.done=1;toast('⏰ '+r.text);log('Reminder: '+r.text);try{if(window.Notification&&Notification.permission==='granted')new Notification('VEX reminder',{body:r.text,tag:r.id})}catch(e){}if(LIVE.ready)lsend({realtimeInput:{text:'(Reminder due now. Tell me briefly: '+r.text+')'}})});
+  chime('alert');S.rem=S.rem.filter(r=>!r.done||now-r.at<864e5).slice(-50);save()}catch(e){}}
+function remInit(){(S.rem||[]).filter(r=>!r.done).forEach(remArm);setInterval(remTick,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)remTick()})}
+function homeX(){const up=(S.rem||[]).filter(r=>!r.done).sort((a,b)=>a.at-b.at),open=S.tasks.filter(t=>t.status!=='done').length,pa=pend().length,pl=(n,w)=>n+' '+w+(n===1?'':'s');let h='';
+ if(S.bd!==today())h+=`<div class="card brief"><div class="m" style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Daily brief</div><div style="margin-top:6px">Since last time: ${pl(open,'task')} open, ${pl(pa,'approval')} waiting${up[0]?', next reminder “'+esc(up[0].text)+'” at '+esc(tm(up[0].at)):', no reminders set'}.</div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="brief">Got it</button>${pa?'<button class="btn sm" data-t="Dashboard">Review approvals</button>':''}</div></div>`;
+ if(up.length){const np=window.Notification&&Notification.permission==='default';h+=`<div class="card"><div class="m" style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Reminders</div>${up.slice(0,5).map(r=>`<div class="it row" style="justify-content:space-between;flex-wrap:nowrap"><span style="min-width:0">${esc(r.text)}<span class="m"> · ${esc(tm(r.at))}</span></span><button class="btn sm" data-a="remx" data-id="${esc(r.id)}" aria-label="Cancel reminder">Cancel</button></div>`).join('')}${np?'<div class="row" style="margin-top:8px"><button class="btn sm" data-a="notif">Allow notifications</button></div>':''}</div>`}
+ return h}
+function siriLaunch(){if(!(/[?&]call=1\b/.test(location.search)||/^#call$/i.test(location.hash)))return;['#cyou','#cvex','#cmsg'].forEach(s=>{const e=$(s);if(e)e.textContent=''});const ct=$('#ctap');if(ct)ct.hidden=false;callShow(true);const el=$('#cstate');if(el)el.textContent='';log('Opened from shortcut')}
+// ---- Backup ----
+const BK=['projects','tasks','mem','appr','log','biz','chat','rem'];
+function exportS(){const o=$('#bakout');try{const d=JSON.parse(JSON.stringify(S));Object.keys(d).forEach(k=>{if(!BK.includes(k)&&k!=='bd')delete d[k]});(d.tasks||[]).forEach(t=>delete t.w);
+  const j=JSON.stringify({app:'VEX',v:2,at:Date.now(),S:d}),u=URL.createObjectURL(new Blob([j],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='vex-backup-'+today()+'.json';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>{try{URL.revokeObjectURL(u)}catch(e){}},5000);
+  log('Backup exported');if(o)o.textContent='Backup downloaded ('+Math.round(j.length/1024)+' KB).'}catch(e){log('Export failed: '+e.message,1);if(o)o.textContent='Export failed: '+e.message}}
+function impParse(txt){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('That file isn’t valid JSON.')}const s=o&&typeof o.S==='object'&&o.S?o.S:o;
+ if(!s||typeof s!=='object'||Array.isArray(s)||!BK.some(k=>Array.isArray(s[k])))throw new Error('That file isn’t a VEX backup.');
+ const c={};BK.forEach(k=>{if(s[k]!=null&&!Array.isArray(s[k]))throw new Error('Backup field “'+k+'” is damaged.');c[k]=(s[k]||[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x))});
+ if(!c.projects.length)c.projects=[{id:'p0',name:'Inbox',status:'active'}];if(typeof s.bd==='string')c.bd=s.bd;return{S:c,at:+o.at||0}}
+function impApply(replace){if(!imp||!imp.S)return;const n=imp.S;
+ if(replace){if(!window.confirm('Replace all VEX data on this device with this backup? This can’t be undone.'))return;S=JSON.parse(JSON.stringify(n));fix();log('Backup imported (replaced everything)')}
+ else{const key=(k,x)=>x.id?'i:'+x.id:k==='mem'?'m:'+x.text:JSON.stringify([x.r,x.t,x.m,x.at]);BK.forEach(k=>{const have=new Set(S[k].map(x=>key(k,x)).concat(k==='mem'?S.mem.map(x=>'m:'+x.text):[]));const add=n[k].filter(x=>!have.has(key(k,x))&&!(k==='mem'&&have.has('m:'+x.text)));S[k]=k==='chat'?add.concat(S[k]).slice(-40):k==='log'?S[k].concat(add).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,120):S[k].concat(add)});fix();log('Backup merged')}
+ imp=null;(S.rem||[]).filter(r=>!r.done).forEach(remArm);save();const o=$('#bakout');if(o)o.textContent=replace?'Backup restored.':'Backup merged.'}
+function jx(a,b,id){switch(a){
+ case 'lv':cfg.lv=cfg.lv===false;saveCfg();log('Live calls '+(cfg.lv?'on':'off'));render();return 1;
+ case 'ctap':{const ct=$('#ctap');if(ct)ct.hidden=true;startCall();return 1}
+ case 'shot':$('#shotf').click();return 1;
+ case 'cam':camToggle();return 1;
+ case 'attach':$('#cimgf').click();return 1;
+ case 'pimgx':pimg=null;pimgShow();return 1;
+ case 'brief':S.bd=today();save();return 1;
+ case 'remx':S.rem=S.rem.filter(r=>r.id!==id);log('Reminder cancelled');save();return 1;
+ case 'notif':try{const p=Notification.requestPermission(r=>render());if(p&&p.then)p.then(()=>render(),()=>{})}catch(e){}return 1;
+ case 'exp':exportS();return 1;
+ case 'imp':$('#impf').click();return 1;
+ case 'impm':case 'impr':impApply(a==='impr');return 1;
+ case 'impx':imp=null;render();return 1;
+ case 'copyurl':{const u='https://vex-julian06.github.io/vex/?call=1',o=$('#siriout');try{navigator.clipboard.writeText(u).then(()=>{if(o)o.textContent='Copied.'},()=>{if(o)o.textContent=u})}catch(e){if(o)o.textContent=u}return 1}}
+ return 0}
+$('#cimgf').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];try{e.target.value=''}catch(_){}if(!f)return;try{setCap('Preparing image…');pimg=await imgPrep(f,1024);setCap('');pimgShow();$('#cmd').focus({preventScroll:true})}catch(err){pimg=null;pimgShow();setCap('Couldn’t use that image: '+err.message);log('Image attach failed: '+err.message,1)}});
+$('#shotf').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];try{e.target.value=''}catch(_){}if(!f)return;try{const m=$('#cmsg');if(m)m.textContent='';visionSend(await imgPrep(f,1024))}catch(err){log('Screenshot failed: '+err.message,1);const m=$('#cmsg');if(m)m.textContent='I couldn’t read that image.'}});
+$('#impf').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];try{e.target.value=''}catch(_){}if(!f)return;try{imp=impParse(String(await readAs(f,'readAsText')))}catch(err){imp={err:err.message};log('Import failed: '+err.message,1)}if(tab!=='More')go('More');else render()});
 init();
 </script></body></html>
