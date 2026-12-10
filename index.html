@@ -159,6 +159,12 @@ const nm=()=>String(cfg.n||'').trim()||'Julian',md=s=>esc(s).replace(/\*\*(.+?)\
 function taskRow(t){const p=S.appr.find(a=>a.tid===t.id&&a.status==='pending');return `<div class="it"><div>${esc(t.title)}</div><div class="row" style="margin-top:8px"><span class="tag">${esc(AG[t.agent]?.[0]||t.agent)}</span><span class="tag">${esc(t.pri)}</span>${p?'<span class="tag w"><i class="sd am"></i>Waiting for approval</span>':''}</div>
 <div class="row" style="margin-top:8px"><select data-a="st" data-id="${t.id}" aria-label="Status">${ST.map(s=>`<option${s===t.status?' selected':''}>${s}</option>`).join('')}</select>${['approved','active'].includes(t.status)&&!p?`<button class="btn sm pri" data-a="work" data-id="${t.id}"${t.w?' disabled':''}>${t.w?'Working…':t.out?'Run again':'Run'}</button>`:''}<button class="btn sm" data-a="del" data-id="${t.id}">${arm===t.id?'Tap again to delete':'Delete'}</button></div>${t.out?`<details><summary class="m" style="display:flex;align-items:center">Result${t.audit?(/PASS/.test(t.audit)?' · verified':' · needs revision'):''}</summary><div class="out">${esc(t.out)}</div>${t.audit?`<div class="m" style="margin-top:8px">Auditor: ${esc(t.audit)}</div>`:''}</details>`:''}</div>`}
 function memList(){const f=S.mem.filter(x=>String(x.text).toLowerCase().includes(q.toLowerCase()));return f.map(x=>`<div class="it"><span class="tag">${esc(x.kind)}</span> ${esc(x.text)}<div class="row m" style="justify-content:space-between;margin-top:4px">${tm(x.t)}<button class="btn sm" data-a="fm" data-id="${x.id}">Forget</button></div></div>`).join('')||'<div class="m">No entries.</div>'}
+function usageCard(){const u=useNow(),P=PROV[cfg.p]||{},recent=u.lim&&Date.now()-u.lim<36e5,fmt=n=>Number(n||0).toLocaleString();
+ const rows=[['Replies today',fmt(u.n)],['Voice clips today',fmt(u.v)],['Tokens today',fmt(u.tk)],['Last limit hit',u.lim?tm(u.lim)+' ('+(u.limk==='voice'?'voice':'replies')+')':'None'],['Resets','Midnight Pacific']];
+ return `${recent?'<div class="tag w" style="margin-bottom:10px"><i class="sd am"></i>Limit reached recently. Wait a bit, or add a backup model.</div>':''}<div class="stats" style="margin:0">${rows.slice(0,3).map(([k,n])=>`<div class="stat"><div class="n">${n}</div><div class="m">${k}</div></div>`).join('')}</div>
+ <div class="m" style="margin-top:10px">${rows.slice(3).map(([k,v])=>`${k}: ${esc(v)}`).join(' · ')}</div>
+ <div class="m" style="margin-top:8px">Counted on this device for ${esc(P.name||'')}. ${cfg.p==='gemini'?'Google doesn’t tell apps how much quota is left. Your exact per-model limits and usage are in AI Studio.':''}</div>
+ ${cfg.p==='gemini'?'<div class="row" style="margin-top:10px"><a class="btn sm" href="https://aistudio.google.com/rate-limit?timeRange=last-28-days" target="_blank" rel="noopener">See my limits in AI Studio</a></div>':''}`}
 const V={
 Dashboard:()=>{const a=S.tasks.filter(t=>t.status==='active'),pa=pend(),v=S.biz.filter(b=>b.stage==='verified'),r=v.reduce((s,b)=>s+(+b.rev||0),0),e=v.reduce((s,b)=>s+(+b.exp||0),0);
 return `<h1 class="t">Dashboard</h1><p class="sub">Projects, tasks, approvals, and the money that’s real.</p>
@@ -177,8 +183,8 @@ ${S.projects.map(p=>{const ts=S.tasks.filter(t=>t.pid===p.id),d=ts.filter(t=>t.s
 Crew:()=>`<h1 class="t">Crew</h1><p class="sub">Agents do real thinking work on approved tasks: research, writing, code drafts and strategy. The Auditor checks every result. They work from their own knowledge and can’t reach the internet or take outside actions.</p><div class="crew">`+Object.entries(AG).map(([k,[n,d]])=>{const ts=S.tasks.filter(t=>t.agent===k&&t.status!=='done'),on=!!sample;return `<div class="card"><div class="ag"><div class="av">${n.split(' ').map(w=>w[0]).join('').slice(0,2)}</div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b style="font-weight:600">${n}</b><span class="tag"><i class="sd${on?' on':''}"></i>${k==='core'?(on?'Online':'Offline'):(on?'Ready':'Offline')}</span></div><div class="m">${d} · ${ts.length} open</div>${ts.slice(0,3).map(t=>`<div class="it m">${esc(t.title)}</div>`).join('')}</div></div></div>`}).join('')+'</div>',
 More:()=>{const c=cfg,po=v=>Object.entries(PROV).map(([k,x])=>`<option value="${k}"${k===v?' selected':''}>${x.name}</option>`).join('');
 return `<h1 class="t">More</h1><p class="sub">Memory, model, voice and security.</p>
-<div class="jump">${[['s-mem','Memory'],['s-model','Model & keys'],['s-voice','Voice'],['s-sec','Security'],['s-name','Your name']].map(([i,l])=>`<button class="btn sm" data-j="${i}">${l}</button>`).join('')}</div>
-<h2 id="s-mem">Memory</h2><div class="card"><div class="row"><select id="mk" aria-label="Kind"><option value="record">Record (kept)</option><option value="decision">Decision (kept)</option><option value="context">Context (temporary)</option></select><input class="g" id="mt" placeholder="What should VEX know?" aria-label="Memory text"><button class="btn sm pri" data-a="addm">Save</button></div>
+<div class="jump">${[['s-use','Usage'],['s-mem','Memory'],['s-model','Model & keys'],['s-voice','Voice'],['s-sec','Security'],['s-name','Your name']].map(([i,l])=>`<button class="btn sm" data-j="${i}">${l}</button>`).join('')}</div>
+<h2 id="s-use">Usage</h2><div class="card">${usageCard()}</div><h2 id="s-mem">Memory</h2><div class="card"><div class="row"><select id="mk" aria-label="Kind"><option value="record">Record (kept)</option><option value="decision">Decision (kept)</option><option value="context">Context (temporary)</option></select><input class="g" id="mt" placeholder="What should VEX know?" aria-label="Memory text"><button class="btn sm pri" data-a="addm">Save</button></div>
 <div class="row" style="margin-top:8px"><input class="g" id="q" type="search" placeholder="Search memory" value="${esc(q)}" aria-label="Search memory"><button class="btn sm" data-a="clrm">Clear temporary context</button></div></div>
 <div class="card" id="mlist">${memList()}</div>
 <h2 id="s-model">Model & keys</h2><div class="card"><div class="m">Your API key stays in this browser only. It is never written into the code or saved with your data.</div>
@@ -188,10 +194,10 @@ return `<h1 class="t">More</h1><p class="sub">Memory, model, voice and security.
 <div class="row" style="margin-top:6px"><select id="fp" aria-label="Backup provider"><option value="">None</option>${po(c.fp)}</select><input class="g" id="fm" placeholder="Backup model" value="${esc(c.fm)}" aria-label="Backup model"></div>
 <div class="row" style="margin-top:8px"><input class="g" id="fk" type="password" autocomplete="off" placeholder="${c.fk?'Backup key saved':'Backup API key'}" aria-label="Backup API key"></div>
 <div class="row" style="margin-top:12px"><button class="btn sm pri" data-a="cfgsave">Save</button><button class="btn sm" data-a="cfgtest">Test connection</button><button class="btn sm" data-a="cfgclr">Remove keys</button><span class="m" id="cfgout"></span></div></div>
-<div class="card">${[['Model',sample?PROV[c.p].name+' · '+(c.m||PROV[c.p].model):'Not set up'],['Storage',store],['Usage today',use.d===today()?use.n+' model calls':'0 model calls'],['Web search','Not connected'],['Email and messaging','Not connected'],['Code hosting and deploy','Not connected'],['Payments and banking','Not connected'],['Calendar','Not connected']].map(([n,s])=>`<div class="it row" style="justify-content:space-between"><span>${n}</span><span class="m">${esc(s)}</span></div>`).join('')}</div>
+<div class="card">${[['Model',sample?PROV[c.p].name+' · '+(c.m||PROV[c.p].model):'Not set up'],['Storage',store],['Usage today',useNow().n+' replies · '+(use.v||0)+' voice clips'],['Web search','Not connected'],['Email and messaging','Not connected'],['Code hosting and deploy','Not connected'],['Payments and banking','Not connected'],['Calendar','Not connected']].map(([n,s])=>`<div class="it row" style="justify-content:space-between"><span>${n}</span><span class="m">${esc(s)}</span></div>`).join('')}</div>
 <h2 id="s-voice">Voice</h2><div class="card"><div class="row" style="justify-content:space-between"><span>Voice replies</span><button class="btn sm" data-a="vo" aria-pressed="${!!c.vo}">${c.vo?'On':'Off'}</button></div>
 <div class="row" style="margin-top:10px"><select class="g" id="vm" aria-label="Voice engine"><option value="natural"${c.vm!=='device'?' selected':''}>Natural voice (Gemini)</option><option value="device"${c.vm==='device'?' selected':''}>On-device voice</option></select><select id="vn" aria-label="Natural voice">${VOICES.map(v=>`<option${v===(c.vn||'Charon')?' selected':''}>${v}</option>`).join('')}</select></div>
-<div class="row" style="margin-top:8px"><input class="g" id="tm" value="${esc(c.tm||'')}" placeholder="gemini-3.8-flash-tts" aria-label="Text-to-speech model"></div>
+<div class="row" style="margin-top:8px"><input class="g" id="tm" value="${esc(c.tm||'')}" placeholder="gemini-3.8-flash-lite-tts" aria-label="Text-to-speech model"></div>
 <div class="row" style="margin-top:8px"><input class="g" id="vk" type="password" autocomplete="off" placeholder="${c.vk?'Voice key saved (enter a new one to replace)':c.p==='gemini'&&c.k?'Uses your Gemini key (optional separate key)':'Gemini key for voice (optional)'}" aria-label="Voice API key"></div>
 <div class="m" style="margin-top:8px">Natural voice uses Gemini text-to-speech. If it fails, VEX switches to the best voice on this device.</div>
 <div class="row" style="margin-top:12px"><button class="btn sm pri" data-a="vsave">Save</button><button class="btn sm" data-a="vtest">Test voice</button>${c.vk?'<button class="btn sm" data-a="vclr">Remove voice key</button>':''}<span class="m" id="vout"></span></div></div>
@@ -232,7 +238,7 @@ async function run(){const text=$('#cmd').value.trim();if(!text||planning)return
   S.chat.push({r:'vex',t:'Planned “'+p.name+'”: '+(r.steps||[]).length+' steps. '+String(r.summary||'')+'\nIt’s in Dashboard → Projects'+(pend().length?', and some steps wait for your approval.':'.')});save()}
  catch(e){planning=false;orbMode='idle';log('Planning failed: '+(e.code||e.message),1);render();$('#out').textContent='Planning failed: '+(e.message||e.code)}}
 function saveCfg(){try{LS.setItem('vex_cfg',JSON.stringify(cfg))}catch(e){log('Could not save settings: '+e.message,1)}}
-document.addEventListener('pointerdown',unlock,{passive:true});
+document.addEventListener('pointerdown',()=>unlock(),{passive:true});
 document.addEventListener('toggle',e=>{const p=e.target?.dataset?.p;if(p){e.target.open?openP.add(p):openP.delete(p)}},true);
 $('#askf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value.trim();if(!v)return;$('#ask').value='';go('Command');chat(v)});
 $('#ctype').addEventListener('submit',e=>{e.preventDefault();const v=$('#cti').value.trim();if(!v)return;$('#cti').value='';callHeard(v,true)});
@@ -275,29 +281,34 @@ let draft='',listening=false,dict=null,dictRec=null,vbuf='',tgt=0,lvl=0,bump=0,l
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,SRc=window.SpeechRecognition||window.webkitSpeechRecognition;
 const call={on:false,shown:false,state:'idle',rec:null,timer:null,interim:'',blocked:0};
 let AC=null,AN=null,FD=null;
-function unlock(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();AN=AC.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.75;AN.connect(AC.destination);FD=new Uint8Array(AN.frequencyBinCount)}if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}}
+let AEL=null,elOK=false,silentURL='';
+function wavBlob(pcm,rate){const h=new ArrayBuffer(44),v=new DataView(h),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+pcm.length,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,pcm.length,true);return new Blob([h,pcm],{type:'audio/wav'})}
+function aSess(t){try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}}
+function unlock(force){try{if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.playsInline=true;AEL.preload='auto';try{silentURL=URL.createObjectURL(wavBlob(new Uint8Array(2400),24000))}catch(e){}}
+ if((!elOK||force)&&!speaking&&silentURL){elOK=true;AEL.src=silentURL;const p=AEL.play();if(p&&p.catch)p.catch(()=>{elOK=false})}}catch(e){}}
 function setCap(t){const o=$('#out');if(o)o.textContent=t||''}
 function say(txt){if(call.on)return;if(cfg.vo)speak(txt)}
 const clean=t=>String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/\[(.*?)\]\(.*?\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_#`>|~•]/g,'').replace(/\s+/g,' ').trim();
 function clip(t){if(t.length<=600)return t;const s=t.slice(0,600),i=Math.max(s.lastIndexOf('. '),s.lastIndexOf('? '),s.lastIndexOf('! '));return i>150?s.slice(0,i+1):s}
-function stopSpeak(){spkId++;try{ttsCtl&&ttsCtl.abort()}catch(e){}ttsCtl=null;const c=cur;cur=null;try{c&&c.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;tgt=0}
+function stopSpeak(){spkId++;try{ttsCtl&&ttsCtl.abort()}catch(e){}ttsCtl=null;try{if(AEL&&!AEL.paused)AEL.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}speaking=false;tgt=0}
 async function speak(txt,force){stopSpeak();const t=clip(clean(txt));if(!t)return;const my=spkId;
  if(cfg.vm!=='device'){const key=cfg.vk||(cfg.p==='gemini'?cfg.k:'')||'';if(key&&ttsErr<2){try{await tts(t,key,my);if(my===spkId)ttsErr=0;lastVoice='Natural voice · '+(cfg.vn||'Charon');return}catch(e){if(my!==spkId)return;ttsErr++;lastVoice='Natural voice unavailable, using on-device voice';log('Natural voice failed ('+(e.message||e)+'). Using the on-device voice.',1)}}}
  if(my!==spkId)return;await devSpeak(t,my);lastVoice='On-device voice'+(devName?' · '+devName:'')}
-async function tts(t,key,my){unlock();if(!AC)throw new Error('audio unavailable');const m=(cfg.tm||'gemini-3.8-flash-tts').trim(),ctl=new AbortController();ttsCtl=ctl;const to=setTimeout(()=>ctl.abort(),20000);
+async function tts(t,key,my){unlock();if(!AEL)throw new Error('audio unavailable');const m=(cfg.tm||'gemini-3.8-flash-lite-tts').trim(),ctl=new AbortController();ttsCtl=ctl;const to=setTimeout(()=>ctl.abort(),25000);
  let r;try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-  body:JSON.stringify({contents:[{parts:[{text:'Say in a calm, warm, confident voice: '+t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.vn||'Charon'}}}}})})}finally{clearTimeout(to)}
- if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();msg=(j.error&&j.error.message)||msg}catch(e){}throw new Error(msg.slice(0,140))}
+  body:JSON.stringify({contents:[{role:'user',parts:[{text:t}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:cfg.vn||'Charon'}}}}})})}finally{clearTimeout(to)}
+ if(!r.ok){if(r.status===429)limHit('voice');let msg='HTTP '+r.status;try{const j=await r.json();msg=(j.error&&j.error.message)||msg}catch(e){}throw new Error(msg.slice(0,160))}
  const j=await r.json(),p=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).find(p=>p.inlineData&&p.inlineData.data);if(!p)throw new Error('no audio returned');
- if(my!==spkId)return;count();const mime=p.inlineData.mimeType||'',bin=atob(p.inlineData.data);let buf;
- if(/wav|mpeg|mp3|ogg|aac/i.test(mime)){const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);buf=await AC.decodeAudioData(u.buffer)}
- else{const rate=+((/rate=(\d+)/.exec(mime)||[])[1])||24000,n=bin.length>>1;buf=AC.createBuffer(1,n,rate);const ch=buf.getChannelData(0);for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;ch[i]=v/32768}}
- if(my!==spkId)return;if(AC.state!=='running')try{await AC.resume()}catch(e){}
- await new Promise(res=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(AN);cur=s;speaking=true;tgt=.7;s.onended=()=>{if(cur===s){cur=null;speaking=false;tgt=0}res()};s.start()})}
+ if(my!==spkId)return;count('voice');const mime=(p.inlineData.mimeType||'').toLowerCase(),bin=atob(p.inlineData.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+ const isWav=u[0]===82&&u[1]===73&&u[2]===70&&u[3]===70;let blob;
+ if(isWav||/wav/.test(mime))blob=new Blob([u],{type:'audio/wav'});else if(/mpeg|mp3|ogg|aac|mp4/.test(mime))blob=new Blob([u],{type:mime.split(';')[0]});else blob=wavBlob(u,+((/rate=(\d+)/.exec(mime)||[])[1])||24000);
+ if(my!==spkId)return;const url=URL.createObjectURL(blob);aSess('playback');
+ await new Promise((res,rej)=>{let fin=false;const done=ok=>{if(fin)return;fin=true;clearInterval(chk);AEL.onended=AEL.onerror=null;if(my===spkId){speaking=false;tgt=0}setTimeout(()=>URL.revokeObjectURL(url),1000);ok?res():rej(new Error('playback blocked'))};
+  const chk=setInterval(()=>{if(my!==spkId)done(true)},250);AEL.onended=()=>done(true);AEL.onerror=()=>done(false);AEL.src=url;speaking=true;tgt=.7;const pr=AEL.play();if(pr&&pr.catch)pr.catch(e=>{speaking=false;done(false)})})}
 function pickVoice(){const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices().filter(v=>/^en/i.test(v.lang));
  for(const r of [/Premium/i,/Enhanced/i,/^Daniel/,/^Arthur/,/^Evan/,/^Nathan/,/^Aaron/,/^Samantha/,/Google UK English Male/,/Google US English/]){const v=vs.find(v=>r.test(v.name));if(v)return v}return vs.find(v=>/en[-_](US|GB)/i.test(v.lang))||vs[0]||null}
 function devSpeak(t,my){return new Promise(res=>{const ss=window.speechSynthesis;if(!ss)return res();let fin=false;const done=()=>{if(fin)return;fin=true;if(my===spkId){speaking=false;tgt=0}res()};
- try{ss.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;devName=v.name}u.lang=(v&&v.lang)||'en-US';u.rate=1;u.pitch=.95;u.onstart=()=>{speaking=true;tgt=.7};u.onend=u.onerror=done;ss.speak(u);
+ try{aSess('playback');ss.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){u.voice=v;devName=v.name}u.lang=(v&&v.lang)||'en-US';u.rate=1;u.pitch=.95;u.onstart=()=>{speaking=true;tgt=.7};u.onend=u.onerror=done;ss.speak(u);
   const chk=setInterval(()=>{if(fin)return clearInterval(chk);if(my!==spkId||(!ss.speaking&&!ss.pending)){clearInterval(chk);done()}},700)}catch(e){done()}})}
 try{window.speechSynthesis&&speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{})}catch(e){}
 
@@ -306,23 +317,23 @@ const ST_TXT={listening:'Listening…',thinking:'Thinking…',speaking:'Speaking
 function cset(st,msg){call.state=st;const el=$('#cstate');if(el)el.textContent=ST_TXT[st]||st;const c=$('#call');if(c)c.dataset.s=st;const ty=$('#ctype');if(ty)ty.classList.toggle('show',st==='typing'||!!call.blocked||!SRc);if(msg!==undefined){const m=$('#cmsg');if(m)m.textContent=msg}}
 function callShow(v){call.shown=!!v;const c=$('#call');if(c){c.classList.toggle('open',call.shown);c.setAttribute('aria-hidden',String(!call.shown))}render()}
 function stopRec(){const r=call.rec;call.rec=null;clearTimeout(call.timer);if(r){try{r.abort()}catch(e){}}}
-function startCall(){unlock();if(call.on)return callShow(true);call.on=true;call.blocked=0;['#cyou','#cvex','#cmsg'].forEach(s=>{const e=$(s);if(e)e.textContent=''});callShow(true);
+function startCall(){unlock(true);if(call.on)return callShow(true);call.on=true;call.blocked=0;['#cyou','#cvex','#cmsg'].forEach(s=>{const e=$(s);if(e)e.textContent=''});callShow(true);
  try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
  if(!ready())return cset('typing','Add your Gemini key in More → Model so VEX can talk.');
  if(!SRc)return cset('typing','Voice input isn’t supported in this browser. Type below and VEX will answer out loud.');
  callListen();log('Call started')}
 function hangUp(){if(!call.on)return callShow(false);call.on=false;stopRec();stopSpeak();cset('idle','');callShow(false);log('Call ended')}
 function callListen(){if(!call.on)return;stopRec();stopSpeak();if(!SRc||call.blocked)return cset('typing');
- const r=new SRc();call.rec=r;r.lang='en-US';r.interimResults=true;r.continuous=true;r.maxAlternatives=1;let fin='',done=false;call.interim='';
+ const r=new SRc();call.rec=r;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;aSess('auto');let fin='',done=false;call.interim='';
  const finish=()=>{if(done)return;done=true;clearTimeout(call.timer);const t=(fin+' '+call.interim).replace(/\s+/g,' ').trim();call.interim='';if(call.rec===r)call.rec=null;try{r.abort()}catch(e){}if(t)callHeard(t);else if(call.on)callListen()};
  r.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}call.interim=it;const y=$('#cyou');if(y)y.textContent=(fin+it).trim();bump=1;clearTimeout(call.timer);call.timer=setTimeout(finish,it?1300:800)};
- r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){call.blocked=1;done=true;return cset('typing','Microphone access is blocked. Allow it for this site in your browser settings, or type below.')}log('Voice input: '+e.error,1)};
+ r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'){done=true;call.rec=null;if(call.heard)return cset('idle','Tap the orb to talk.');call.blocked=1;return cset('typing','Microphone access is blocked. In Safari, tap aA → Website Settings → Microphone → Allow, or type below.')}log('Voice input: '+e.error,1)};
  r.onend=()=>{if(call.rec!==r||done)return;if((fin+call.interim).trim())return finish();call.rec=null;if(call.on&&call.state==='listening')setTimeout(()=>{if(call.on&&call.state==='listening'&&!call.rec)callListen()},200)};
  cset('listening','');try{r.start()}catch(e){call.rec=null;cset('idle','')}}
-async function callHeard(t,typed){if(!call.on)return;stopRec();stopSpeak();const y=$('#cyou');if(y)y.textContent=t;const v=$('#cvex');if(v)v.textContent='';cset('thinking','');
+async function callHeard(t,typed){if(!call.on)return;if(!typed)call.heard=1;stopRec();stopSpeak();const y=$('#cyou');if(y)y.textContent=t;const v=$('#cvex');if(v)v.textContent='';cset('thinking','');
  const rep=await chat(t,{voice:true});if(!call.on)return;if(rep){if(v)v.textContent=rep;cset('speaking');await speak(rep,true)}
  if(call.on&&call.state==='speaking'){call.blocked?cset('typing'):callListen()}else if(call.on&&call.state==='thinking')callListen()}
-function corbTap(){unlock();if(!call.on)return startCall();if(!ready())return;call.blocked=0;callListen()}
+function corbTap(){unlock(true);if(!call.on)return startCall();if(!ready())return;call.blocked=0;callListen()}
 function dictate(){unlock();if(listening){try{dict?dict.stop():dictRec&&dictRec.stop()}catch(e){}return}stopSpeak();
  if(dict){vbuf='';dict.start().catch(e=>{log('Voice input: '+(e.code||e.message),1);render()});return}
  if(!SRc)return setCap('Voice input isn’t available in this browser. Type instead.');
@@ -371,18 +382,20 @@ const PROV={
  groq:{name:'Groq',model:'openai/gpt-oss-120b',url:'https://api.groq.com/openai/v1/chat/completions',kind:'oai',keyHint:'Groq API key (console.groq.com/keys)'},
  openrouter:{name:'OpenRouter',model:'openrouter/free',url:'https://openrouter.ai/api/v1/chat/completions',kind:'oai',keyHint:'OpenRouter API key (openrouter.ai/keys)'},
  ollama:{name:'Ollama (on this computer)',model:'llama3.2',url:'http://localhost:11434/v1/chat/completions',kind:'oai',keyHint:'No key needed for Ollama',nokey:1}};
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}catch(e){return new Date().toISOString().slice(0,10)}};
 let cfg={p:'gemini',m:'',k:'',fp:'',fm:'',fk:''};try{Object.assign(cfg,JSON.parse(LS.getItem('vex_cfg')||'{}'))}catch(e){}
 let use={};try{use=JSON.parse(LS.getItem('vex_use')||'{}')}catch(e){}
-function count(){if(use.d!==today())use={d:today(),n:0};use.n++;LS.setItem('vex_use',JSON.stringify(use))}
+function useNow(){if(use.d!==today())use={d:today(),n:0,v:0,tk:0,lim:use.lim||0,limk:use.limk||''};return use}
+function count(k,tk){useNow();if(k==='voice')use.v=(use.v||0)+1;else{use.n=(use.n||0)+1;use.tk=(use.tk||0)+(+tk||0)}try{LS.setItem('vex_use',JSON.stringify(use))}catch(e){}}
+function limHit(k){useNow();use.lim=Date.now();use.limk=k;try{LS.setItem('vex_use',JSON.stringify(use))}catch(e){}}
 async function call1(pk,model,key,prompt,json){const P=PROV[pk];if(!P)throw new Error('Unknown provider');if(!key&&!P.nokey){const e=new Error('No API key set. Add one in Tools.');e.code='no_key';throw e}
  model=model||P.model;let r,j;
  if(P.kind==='gem'){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:json?{responseMimeType:'application/json'}:{}})});
-  j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count();return (j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
+  j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===429)limHit('chat');const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count('chat',j.usageMetadata?.totalTokenCount);return (j.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('')}
  const h={'Content-Type':'application/json'};if(key)h.Authorization='Bearer '+key;if(pk==='openrouter'){h['X-Title']='VEX'}
  const body={model,messages:[{role:'user',content:prompt}]};if(json&&pk!=='ollama')body.response_format={type:'json_object'};if(pk==='openrouter')body.provider={data_collection:'deny'};
  r=await fetch(P.url,{method:'POST',headers:h,body:JSON.stringify(body)});j=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count();return j.choices?.[0]?.message?.content||''}
+ if(!r.ok){if(r.status===429)limHit('chat');const e=new Error(j.error?.message||('HTTP '+r.status));e.code=r.status;throw e}count('chat',j.usage?.total_tokens);return j.choices?.[0]?.message?.content||''}
 async function callAny(prompt,json){try{return await call1(cfg.p,cfg.m,cfg.k,prompt,json)}catch(e){
  if(cfg.fp&&(e.code===429||e.code>=500||e.code===402||e.code===503||e instanceof TypeError)){log(PROV[cfg.p].name+' unavailable ('+(e.code||e.message)+'), using backup '+PROV[cfg.fp].name,1);return await call1(cfg.fp,cfg.fm,cfg.fk,prompt,json)}throw e}}
 function parseJSON(t){t=String(t).replace(/^\s*```(?:json)?/i,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)return JSON.parse(t.slice(a,b+1));throw new Error('Model did not return valid JSON')}}
